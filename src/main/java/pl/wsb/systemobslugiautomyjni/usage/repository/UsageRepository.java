@@ -1,4 +1,4 @@
-package pl.wsb.systemobslugiautomyjni.usage.entity.repository;
+package pl.wsb.systemobslugiautomyjni.usage.repository;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
