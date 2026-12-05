@@ -1,4 +1,4 @@
-package pl.wsb.systemobslugiautomyjni.usage.entity.repository;
+package pl.wsb.systemobslugiautomyjni.usage.repository;
 
 import java.math.BigDecimal;
 
