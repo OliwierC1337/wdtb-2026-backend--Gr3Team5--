@@ -1,0 +1,614 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LAB 05 · Serwisy i kontrolery REST · Wprowadzenie do technologii backendowych</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+<script>var t='dark';try{t=localStorage.getItem('wdtb-theme')||'dark';}catch(e){}document.documentElement.setAttribute('data-theme',t);</script>
+</head>
+<body>
+<div class="wrap">
+<div class="top">
+  <a class="logo" href="index.html"><img src="assets/merito-logo.png" alt="Uniwersytet WSB Merito Wrocław"></a>
+  <nav class="jump" aria-label="Dokumentacja"><a href="index.html">Start</a><a href="lab01.html">LAB 01</a><a href="lab02.html">LAB 02</a><a href="lab03.html">LAB 03</a><a href="lab04.html">LAB 04</a><a href="lab05.html" aria-current="page">LAB 05</a><a href="wymagania.html">Wymagania</a><a href="zasady.html">Zasady</a><a href="reguly.html">Reguły</a><a href="pomysl.html">Pomysł</a><a href="zespol.html">Praca w zespole</a><a href="roadmapa.html">Roadmapa</a><button class="theme-toggle" type="button" aria-label="Przełącz motyw jasny lub ciemny">Motyw</button></nav>
+</div>
+<main class="doc"><article class="md">
+<h1>LAB 05 · Serwisy i kontrolery REST: inwestor dostaje API</h1>
+<blockquote>
+<p><strong>Cel.</strong> Do tej pory aplikacja miała dane i zapytania. Teraz zaczyna <strong>odpowiadać przez HTTP</strong>:
+ktoś wysyła żądanie, a aplikacja odsyła JSON. Decyzje podejmuje <strong>serwis</strong>, a <strong>kontroler</strong> tylko przyjmuje żądanie i oddaje odpowiedź.</p>
+<p><strong>Termin oddania: niedziela 3 stycznia 2027, godz. 23:59</strong> (wszystkie grupy), tag <code>lab-5</code>.</p>
+<div class="tbl"><table>
+<thead>
+<tr><th>Ocena</th><th>Co ma działać (na <code>main</code>)</th><th>Kiedy</th></tr>
+</thead>
+<tbody>
+<tr><td><strong>3</strong></td><td>tyle endpointów GET, ile osób (w zespole trzyosobowym trzy), w tym lista i jeden element; serwis, kontroler, DTO zamiast encji</td><td>na zajęciach albo do terminu</td></tr>
+<tr><td><strong>4</strong></td><td>tyle części, ile osób (najwyżej trzy): dodawanie (POST z walidacją), raport z pytania P3, zmiana albo usunięcie (PUT, PATCH, DELETE)</td><td>na zajęciach albo do terminu</td></tr>
+<tr><td><strong>5</strong></td><td><strong>integracja:</strong> każda osoba wnosi swoją część własnym Pull Requestem, który scala ktoś inny (Pull Requestów tyle, ile osób), i wspólna obsługa błędów <code>@ExceptionHandler</code></td><td>na zajęciach albo do terminu</td></tr>
+</tbody>
+</table></div>
+<p><strong>Oceny 3 i 4 są niezależne od 5:</strong> liczy się sam kod na <code>main</code>, bez względu na to, kto go napisał i jak trafił do <code>main</code>.
+<strong>Ocena 5:</strong> wszystkie trzy etapy przebiegu na <code>main</code> zielone, na zajęciach albo w domu do terminu.</p>
+<p><strong>Jedna osoba za cały zespół:</strong> zadanie może zrobić jedna osoba z zespołu, ale wtedy ocena wynosi <strong>najwyżej 4</strong>.
+Na 5 każda osoba wnosi swoją część własnym Pull Requestem.</p>
+<p><strong>Gdy na zajęciach jest tylko jedna osoba z zespołu</strong> (reszta nieobecna): ta osoba robi <strong>tylko swoją część</strong>
+(swój GET, jedną część na 4 i wspólną obsługę błędów <code>@ExceptionHandler</code>) we własnym Pull Requeście i <strong>może otrzymać 5</strong>.
+Etapy, które liczą osoby w zespole (R5.03, R5.06, R5.08), mogą wtedy być czerwone: to nie obniża oceny tej osoby, prowadzący ocenia ją przy stanowisku.</p>
+<p><strong>Warunek:</strong> zielone reguły LAB 01–04. Kto ich nie ma, zaczyna od <a href="lab04.html">LAB 04</a>.</p>
+</blockquote>
+<p class="toc-actions"><button type="button" data-parts="open">Rozwiń wszystko</button><button type="button" data-parts="close">Zwiń wszystko</button></p>
+<ol class="agenda toc">
+<li><span class="tag theory">Teoria</span><a href="#czesc-a"><strong>A · Jak to działa</strong></a></li>
+<li><span class="tag task">Zadanie</span><a href="#czesc-b"><strong>B · Na 3 i 4: każdy swoją część, równolegle</strong></a></li>
+<li><span class="tag task">Zadanie</span><a href="#czesc-c"><strong>C · Na 5: integracja, razem</strong></a></li>
+<li><span class="tag task">Zadanie</span><a href="#czesc-d"><strong>D · Ocena</strong></a></li>
+<li><span class="tag theory">Opcjonalnie</span><a href="#czesc-e"><strong>E · Swagger UI: wygodne sprawdzanie API</strong></a></li>
+</ol>
+<details class="part theory" id="czesc-a">
+<summary><h2><span class="tag theory">Teoria</span>A · Jak to działa</h2></summary>
+<h3>1. Trzy warstwy: kto co robi</h3>
+<p>Dobrym porównaniem jest restauracja. <strong>Kelner</strong> (kontroler) przyjmuje zamówienie i podaje danie, ale nie gotuje.
+<strong>Kucharz</strong> (serwis) decyduje, co i jak przygotować. <strong>Magazyn</strong> (repozytorium) tylko wydaje i przyjmuje produkty.</p>
+<div class="tbl"><table>
+<thead>
+<tr><th>Warstwa</th><th>Pakiet</th><th>Robi</th><th>Nie robi</th></tr>
+</thead>
+<tbody>
+<tr><td>kontroler</td><td><code>&lt;moduł&gt;.web</code></td><td>przyjmuje żądanie HTTP, oddaje JSON i kod odpowiedzi</td><td>nie podejmuje decyzji, nie woła repozytorium</td></tr>
+<tr><td>serwis</td><td><code>&lt;moduł&gt;.application</code></td><td>sprawdza reguły, decyduje, zapisuje</td><td>nie wie nic o HTTP ani JSON</td></tr>
+<tr><td>repozytorium</td><td><code>&lt;moduł&gt;.repository</code></td><td>czyta i zapisuje w bazie (LAB 04)</td><td>nie podejmuje decyzji</td></tr>
+</tbody>
+</table></div>
+<figure>
+<div class="fig-scroll">
+<svg class="layers" viewBox="0 0 820 540" role="img" aria-label="Warstwy backendu: klient, kontroler i serwis (LAB 05, jesteśmy tutaj), repozytorium (LAB 03–04, gotowe), baza danych z encjami (LAB 02, gotowe). DTO są między klientem a kontrolerem, encje między serwisem a bazą; mapowanie encji na DTO odbywa się w serwisie.">
+  <defs>
+    <marker id="ar5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker>
+    <marker id="ar5a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--accent)"/></marker>
+  </defs>
+
+  <rect x="200" y="20" width="320" height="58" rx="10" class="box"/>
+  <text x="360" y="46" text-anchor="middle" class="label">Klient</text>
+  <text x="360" y="64" text-anchor="middle" class="small muted">przeglądarka, aplikacja mobilna, plik .http</text>
+
+  <line x1="360" y1="78" x2="360" y2="122" class="line" marker-end="url(#ar5)"/>
+  <text x="372" y="105" class="mono small">HTTP + JSON</text>
+
+  <!-- obszar LAB 05 -->
+  <rect x="88" y="112" width="444" height="198" rx="14" style="fill:none;stroke:var(--accent);stroke-width:2;stroke-dasharray:7 5"/>
+  <rect x="96" y="120" width="96" height="26" rx="13" style="fill:var(--accent)"/>
+  <text x="144" y="137" text-anchor="middle" class="pill-text">LAB 05</text>
+  <text x="144" y="166" text-anchor="middle" class="label" style="fill:var(--accent)">jesteśmy</text>
+  <text x="144" y="184" text-anchor="middle" class="label" style="fill:var(--accent)">tutaj</text>
+
+  <rect x="200" y="124" width="320" height="64" rx="10" class="box-accent" style="stroke:var(--accent);stroke-width:2.5"/>
+  <text x="360" y="150" text-anchor="middle" class="label">Kontroler · „kelner”</text>
+  <text x="360" y="170" text-anchor="middle" class="mono small">@RestController · &lt;moduł&gt;.web</text>
+
+  <line x1="360" y1="188" x2="360" y2="232" class="line" marker-end="url(#ar5)"/>
+  <text x="372" y="215" class="mono small">wywołanie serwisu</text>
+
+  <rect x="200" y="234" width="320" height="64" rx="10" class="box-accent" style="stroke:var(--accent);stroke-width:2.5"/>
+  <text x="360" y="260" text-anchor="middle" class="label">Serwis · „kucharz”</text>
+  <text x="360" y="280" text-anchor="middle" class="mono small">@Service · &lt;moduł&gt;.application</text>
+
+  <line x1="360" y1="298" x2="360" y2="342" class="line" marker-end="url(#ar5)"/>
+  <text x="372" y="325" class="mono small">findById, save, @Query</text>
+
+  <g opacity="0.55">
+    <rect x="200" y="344" width="320" height="64" rx="10" class="box"/>
+    <text x="360" y="370" text-anchor="middle" class="label">Repozytorium · „magazyn”</text>
+    <text x="360" y="390" text-anchor="middle" class="mono small">JpaRepository · &lt;moduł&gt;.repository</text>
+    <rect x="100" y="362" width="84" height="26" rx="13" class="pill"/>
+    <text x="142" y="379" text-anchor="middle" class="pill-text">LAB 03–04</text>
+
+    <line x1="360" y1="408" x2="360" y2="440" class="line" marker-end="url(#ar5)"/>
+    <text x="372" y="430" class="mono small">SQL</text>
+
+    <rect x="200" y="442" width="320" height="58" rx="10" class="box"/>
+    <text x="360" y="468" text-anchor="middle" class="label">Baza danych</text>
+    <text x="360" y="486" text-anchor="middle" class="small muted">tabele · data.sql</text>
+    <rect x="100" y="458" width="84" height="26" rx="13" class="pill"/>
+    <text x="142" y="475" text-anchor="middle" class="pill-text">LAB 02</text>
+  </g>
+  <text x="142" y="524" text-anchor="middle" class="small muted">gotowe wcześniej</text>
+
+  <!-- DTO -->
+  <rect x="560" y="20" width="230" height="168" rx="12" style="fill:none;stroke:var(--accent);stroke-width:1.8;stroke-dasharray:5 4"/>
+  <text x="675" y="48" text-anchor="middle" class="label">DTO (nowe)</text>
+  <text x="675" y="68" text-anchor="middle" class="mono small">class …RequestDTO · …ResponseDTO</text>
+  <text x="675" y="98" text-anchor="middle" class="small muted">to, co widzi klient</text>
+  <text x="675" y="116" text-anchor="middle" class="small muted">walidacja @Valid</text>
+  <text x="675" y="146" text-anchor="middle" class="small muted">klient ↔ kontroler</text>
+  <text x="675" y="164" text-anchor="middle" class="small muted">↔ serwis</text>
+
+  <!-- mapowanie -->
+  <line x1="600" y1="192" x2="600" y2="230" style="stroke:var(--accent);stroke-width:2.2;fill:none" marker-start="url(#ar5a)" marker-end="url(#ar5a)"/>
+  <text x="614" y="208" class="label" style="fill:var(--accent)">mapowanie</text>
+  <text x="614" y="226" class="mono small">from() w serwisie</text>
+
+  <!-- encje -->
+  <rect x="560" y="234" width="230" height="266" rx="12" class="dash"/>
+  <text x="675" y="262" text-anchor="middle" class="label">Encje (z LAB 02)</text>
+  <text x="675" y="282" text-anchor="middle" class="mono small">@Entity</text>
+  <text x="675" y="312" text-anchor="middle" class="small muted">klasa = tabela</text>
+  <text x="675" y="342" text-anchor="middle" class="small muted">używa ich serwis</text>
+  <text x="675" y="360" text-anchor="middle" class="small muted">i repozytorium</text>
+  <text x="675" y="390" text-anchor="middle" class="small muted">nie wychodzą</text>
+  <text x="675" y="408" text-anchor="middle" class="small muted">poza serwis</text>
+</svg>
+</div>
+<figcaption>Na LAB 05 dokładacie dwie górne warstwy: <strong>kontroler</strong> i <strong>serwis</strong>. Repozytoria i encje już macie.
+Klient dostaje i wysyła <strong>DTO</strong>, a w serwisie i repozytorium pracują <strong>encje</strong>; przepisanie jednych na drugie to <strong>mapowanie</strong> i robi je serwis.</figcaption>
+</figure>
+
+<h3>2. Droga jednego żądania: od kontrolera do bazy i z powrotem</h3>
+<p>Prześledźmy żądanie <code>GET /api/reservations/7</code> (pokaż rezerwację nr 7). Każdy krok to jedna klasa i jedna odpowiedzialność.</p>
+<div class="tbl"><table>
+<thead><tr><th>Krok</th><th>Kto</th><th>Co się dzieje</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>Spring</td><td>po adresie i metodzie HTTP znajduje metodę kontrolera z <code>@GetMapping("/{id}")</code> w klasie z <code>@RequestMapping("/api/reservations")</code>;
+tekst <code>"7"</code> z adresu zamienia na <code>Long id = 7</code> (<code>@PathVariable</code>)</td></tr>
+<tr><td>2</td><td>kontroler</td><td>woła <code>service.byId(7)</code>: sam niczego nie szuka i nie decyduje</td></tr>
+<tr><td>3</td><td>serwis</td><td>woła <code>reservations.findById(7)</code>; gdy brak rezerwacji, rzuca wyjątek (dalej zamieni się on w <code>404</code>)</td></tr>
+<tr><td>4</td><td>repozytorium</td><td>wysyła do bazy <code>select … where id = 7</code> i zwraca <strong>encję</strong> <code>Reservation</code></td></tr>
+<tr><td>5</td><td>serwis</td><td>dostaje encję i <strong>mapuje</strong> ją na DTO: <code>ReservationResponseDTO.from(r)</code>; do kontrolera oddaje już DTO, encja nie wychodzi poza serwis</td></tr>
+<tr><td>6</td><td>kontroler, Spring</td><td>kontroler zwraca DTO bez zmian; Spring zamienia je na JSON (gettery → pola JSON) i odsyła z kodem <code>200</code> (OK: sukces)</td></tr>
+</tbody>
+</table></div>
+
+<h3>3. Wstrzykiwanie: skąd kontroler ma serwis, a serwis repozytorium</h3>
+<p>Nigdzie nie piszecie <code>new ReservationService(…)</code>. Przy starcie aplikacji Spring sam tworzy po <strong>jednym</strong> obiekcie
+każdej klasy z adnotacją <code>@RestController</code>, <code>@Service</code> albo <code>@Repository</code> (oraz każdego repozytorium dziedziczącego po <code>JpaRepository</code>)
+i podaje je sobie nawzajem przez <strong>konstruktory</strong>. To jest <strong>wstrzykiwanie zależności</strong> (ang. <em>dependency injection</em>).</p>
+<div class="tbl"><table>
+<thead><tr><th>Klasa</th><th>Kto ją tworzy</th><th>Co dostaje w konstruktorze</th></tr></thead>
+<tbody>
+<tr><td><code>ReservationRepository</code> (interfejs)</td><td>Spring Data: sam pisze klasę z metodami <code>findById</code>, <code>save</code>…</td><td>nic, łączy się z bazą</td></tr>
+<tr><td><code>ReservationService</code> (<code>@Service</code>)</td><td>Spring</td><td>repozytoria, z których korzysta</td></tr>
+<tr><td><code>ReservationController</code> (<code>@RestController</code>)</td><td>Spring</td><td>serwis (nigdy repozytorium)</td></tr>
+</tbody>
+</table></div>
+<p>Kolejność tworzenia wynika z konstruktorów: najpierw repozytorium, potem serwis, na końcu kontroler. Gdy konstruktor potrzebuje klasy,
+której Spring nie zna (np. brak <code>@Service</code>), aplikacja nie wystartuje i w logu pojawi się komunikat
+<em>„Parameter 0 of constructor … required a bean of type … that could not be found”</em>.
+Nie piszcie <code>@Autowired</code> na polach: konstruktor od razu pokazuje, czego klasa potrzebuje, a pole może być <code>final</code>.</p>
+
+<h3>4. Kontroler: adres → metoda serwisu</h3>
+<pre><code>// klasa obsługuje żądania HTTP, a wynik metod zamienia na JSON
+@RestController
+// wspólny początek adresów wszystkich metod tej klasy
+@RequestMapping("/api/reservations")
+public class ReservationController {
+
+    // zależność: serwis, a nie repozytorium; final, bo się nie zmienia
+    private final ReservationService service;
+
+    // Spring przy starcie wstrzyknie tu gotowy obiekt serwisu
+    public ReservationController(ReservationService service) {
+        this.service = service;
+    }
+
+    // GET /api/reservations: lista
+    @GetMapping
+    public List&lt;ReservationResponseDTO&gt; all() {
+        // serwis oddaje gotowe DTO, kontroler tylko je przekazuje
+        return service.all();
+    }
+
+    // GET /api/reservations/7: jeden element; {id} z adresu trafia do parametru id
+    @GetMapping("/{id}")
+    public ReservationResponseDTO byId(@PathVariable Long id) {
+        return service.byId(id);
+    }
+}
+</code></pre>
+<p>Kontroler jest <strong>cienki</strong>: odczytuje dane z żądania, woła jedną metodę serwisu i zwraca jej wynik (DTO). Jeśli w kontrolerze pojawia się
+<code>if</code> z regułą biznesową albo repozytorium, to miejsce tego kodu jest w serwisie.</p>
+
+<h3>5. Serwis: tu są decyzje</h3>
+<pre><code>// Spring utworzy jeden obiekt tej klasy i wstrzyknie go do kontrolera
+@Service
+// domyślnie metody tylko czytają z bazy
+@Transactional(readOnly = true)
+public class ReservationService {
+
+    // zależność: repozytorium z LAB 04
+    private final ReservationRepository reservations;
+
+    // Spring przy starcie wstrzyknie tu repozytorium
+    public ReservationService(ReservationRepository reservations) {
+        this.reservations = reservations;
+    }
+
+    public List&lt;ReservationResponseDTO&gt; all() {
+        // encje z bazy → DTO; poza serwis wychodzą tylko DTO
+        return reservations.findAll().stream().map(ReservationResponseDTO::from).toList();
+    }
+
+    public ReservationResponseDTO byId(Long id) {
+        return ReservationResponseDTO.from(find(id));
+    }
+
+    // pomocnicza: encja do użytku wewnątrz serwisu
+    private Reservation find(Long id) {
+        // brak elementu: własny wyjątek, który ApiErrors zamieni na 404
+        return reservations.findById(id)
+                .orElseThrow(() -&gt; new ReservationNotFoundException(id));
+    }
+}
+</code></pre>
+<p><code>@Transactional</code> znaczy: wszystkie zapisy w metodzie udają się razem albo żaden. Metoda, która zapisuje,
+dostaje własne <code>@Transactional</code> (bez <code>readOnly</code>). Serwis nie wie nic o HTTP (adresy, kody odpowiedzi), ale to on <strong>mapuje encje na DTO</strong>: do kontrolera oddaje tylko DTO.</p>
+
+<h3>6. DTO i encja: dwa różne obiekty</h3>
+<p><strong>Encja</strong> opisuje tabelę w bazie. <strong>DTO</strong> (Data Transfer Object) opisuje to, co widzi klient API.
+To nie jest to samo, dlatego encja nie wychodzi poza serwis, a kontroler nigdy nie zwraca encji.</p>
+<div class="tbl"><table>
+<thead>
+<tr><th>Dlaczego nie encja w API?</th><th>Co się dzieje</th></tr>
+</thead>
+<tbody>
+<tr><td>relacje</td><td>gość ma rezerwacje, rezerwacja ma gościa… JSON się zapętla</td></tr>
+<tr><td>prywatne pola</td><td>klient widzi kolumny, których nie powinien (np. hasło, koszt wewnętrzny)</td></tr>
+<tr><td>zmiany w bazie</td><td>zmiana nazwy kolumny psuje aplikację klienta</td></tr>
+</tbody>
+</table></div>
+<p>Zwykle są <strong>dwa DTO</strong>: jedno na to, co klient <strong>wysyła</strong> (żądanie), drugie na to, co <strong>dostaje</strong> (odpowiedź).
+Klient nie podaje <code>id</code>, bo nadaje je baza; za to w odpowiedzi <code>id</code> jest.</p>
+<p>Nazwy klas DTO kończcie na <code>DTO</code>, np. <code>NewReservationRequestDTO</code> (żądanie) i <code>ReservationResponseDTO</code> (odpowiedź): od razu widać, że to nie encja.
+Klasy DTO trzymajcie w pakiecie <code>&lt;moduł&gt;.dto</code>: korzysta z nich i serwis, i kontroler.</p>
+
+<h3>7. Mapowanie: przepisanie danych między DTO a encją</h3>
+<p>Mapowanie to zwykłe przepisanie pól z jednego obiektu do drugiego. Ważne, żeby było <strong>w jednym miejscu</strong>,
+a nie rozsiane po kodzie. Najprostszy sposób: metoda <code>from</code> w klasie DTO odpowiedzi, wołana <strong>w serwisie</strong>.</p>
+<p>DTO to <strong>zwykła klasa</strong>: prywatne pola, konstruktor i gettery. Spring (biblioteka Jackson) zamienia gettery na pola JSON:
+<code>getGuest()</code> daje <code>"guest"</code>. W DTO żądania Jackson potrzebuje konstruktora bez argumentów i setterów.
+Gettery i settery wygeneruje IntelliJ: <em>Code → Generate… → Getter and Setter</em>.</p>
+<pre><code>// encja → DTO odpowiedzi
+public class ReservationResponseDTO {
+
+    private final Long id;
+    private final String guest;
+    private final LocalDateTime startsAt;
+
+    public ReservationResponseDTO(Long id, String guest, LocalDateTime startsAt) {
+        this.id = id;
+        this.guest = guest;
+        this.startsAt = startsAt;
+    }
+
+    // mapowanie w jednym miejscu
+    static ReservationResponseDTO from(Reservation r) {
+        return new ReservationResponseDTO(r.getId(),
+                r.getGuest().getFullName(), r.getStartsAt());
+    }
+
+    public Long getId() { return id; }
+    public String getGuest() { return guest; }
+    public LocalDateTime getStartsAt() { return startsAt; }
+}
+
+// DTO żądania: dane od klienta; serwis odczyta je getterami
+public class NewReservationRequestDTO {
+
+    @NotNull
+    private Long guestId;
+    @NotNull @Future
+    private LocalDateTime startsAt;
+
+    public Long getGuestId() { return guestId; }
+    public void setGuestId(Long guestId) { this.guestId = guestId; }
+    public LocalDateTime getStartsAt() { return startsAt; }
+    public void setStartsAt(LocalDateTime startsAt) { this.startsAt = startsAt; }
+}
+</code></pre>
+<div class="tbl"><table>
+<thead>
+<tr><th>Sposób mapowania</th><th>Kiedy wybrać</th></tr>
+</thead>
+<tbody>
+<tr><td>metoda <code>from</code> w DTO odpowiedzi; DTO żądania serwis czyta getterami</td><td>mało pól, prosty projekt (polecane na ten etap)</td></tr>
+<tr><td>osobna klasa <code>…Mapper</code> z <code>@Component</code></td><td>mapowanie potrzebuje innych obiektów, np. repozytorium</td></tr>
+<tr><td>biblioteka MapStruct</td><td>dużo DTO i pól; kod mapowania generuje się sam</td></tr>
+</tbody>
+</table></div>
+
+<h3>8. Dodawanie (POST) i kody odpowiedzi</h3>
+<p><code>@Valid</code> sprawdza adnotacje w DTO żądania (<code>@NotNull</code>, <code>@Positive</code>…). Złe dane: od razu <code>400</code>, serwis nawet nie startuje.
+Gdy się uda, odpowiedź ma kod <code>201</code> i adres nowego elementu.</p>
+<pre><code>// w kontrolerze
+@PostMapping
+public ResponseEntity&lt;ReservationResponseDTO&gt; book(
+        @Valid @RequestBody NewReservationRequestDTO request) {
+    // serwis zapisuje i oddaje DTO nowego elementu
+    ReservationResponseDTO saved = service.book(request);
+    URI location = ServletUriComponentsBuilder.fromCurrentRequest()
+            .path("/{id}").buildAndExpand(saved.getId()).toUri();
+    return ResponseEntity.created(location).body(saved);
+}
+
+// w serwisie: DTO żądania → encja → zapis → DTO odpowiedzi
+@Transactional
+public ReservationResponseDTO book(NewReservationRequestDTO request) {
+    Guest guest = guests.findById(request.getGuestId())
+            .orElseThrow(() -&gt; new GuestNotFoundException(request.getGuestId()));
+    Reservation saved = reservations.save(new Reservation(guest, request.getStartsAt()));
+    return ReservationResponseDTO.from(saved);
+}
+</code></pre>
+<p>Prostsza wersja, bez nagłówka <code>Location</code>: adnotacja <code>@ResponseStatus(HttpStatus.CREATED)</code> nad metodą,
+a metoda zwraca samo DTO odpowiedzi. Reguła uznaje obie.</p>
+<div class="tbl"><table>
+<thead><tr><th>Kod</th><th>Znaczy</th></tr></thead>
+<tbody>
+<tr><td><code>200</code></td><td>OK: sukces, w odpowiedzi są dane</td></tr>
+<tr><td><code>201</code></td><td>utworzone</td></tr>
+<tr><td><code>400</code></td><td>złe dane w żądaniu</td></tr>
+<tr><td><code>404</code></td><td>nie ma takiego elementu</td></tr>
+<tr><td><code>409</code></td><td>nie wolno, bo łamie regułę biznesową</td></tr>
+</tbody>
+</table></div>
+
+<h3>9. Błędy w jednym miejscu</h3>
+<p>Serwis zgłasza problem wyjątkiem. Klasa z <code>@RestControllerAdvice</code> zamienia wyjątek na odpowiedź w standardowym formacie <code>ProblemDetail</code>.
+Jedna taka klasa obsługuje błędy wszystkich kontrolerów (to zadanie na 5, część C).</p>
+<pre><code>@RestControllerAdvice
+public class ApiErrors {
+
+    @ExceptionHandler(ReservationNotFoundException.class)
+    public ProblemDetail notFound(ReservationNotFoundException e) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, e.getMessage());
+    }
+}
+</code></pre>
+<h3>10. Zmiana i usunięcie: PUT, PATCH, DELETE</h3>
+<div class="tbl"><table>
+<thead><tr><th>Metoda</th><th>Do czego</th><th>Odpowiedź</th></tr></thead>
+<tbody>
+<tr><td><code>PUT /api/…/{id}</code></td><td>zmiana całego elementu (DTO żądania jak w POST)</td><td><code>200</code> z DTO odpowiedzi</td></tr>
+<tr><td><code>PATCH /api/…/{id}/status</code></td><td>zmiana jednego pola, np. statusu</td><td><code>200</code> z DTO odpowiedzi</td></tr>
+<tr><td><code>DELETE /api/…/{id}</code></td><td>usunięcie elementu</td><td><code>204</code> bez treści</td></tr>
+</tbody>
+</table></div>
+<pre><code>// w kontrolerze
+@DeleteMapping("/{id}")
+public ResponseEntity&lt;Void&gt; cancel(@PathVariable Long id) {
+    service.cancel(id);
+    return ResponseEntity.noContent().build();      // 204
+}
+
+// w serwisie: zapis, więc @Transactional
+@Transactional
+public void cancel(Long id) {
+    reservations.delete(find(id));                  // brak elementu: 404
+}
+</code></pre>
+<p>Cały przykład kawiarni: <code>src/test/java/pl/wsb/rules/examples/cafe/booking/application</code>, <code>…/booking/dto</code> i <code>…/booking/web</code>
+(w przykładzie nazwy klas DTO są bez końcówki <code>DTO</code>, np. <code>ReservationResponse</code>).
+Dokumentacja: <a href="https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller.html" target="_blank" rel="noopener">kontrolery</a>,
+<a href="https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-ann-rest-exceptions.html" target="_blank" rel="noopener">ProblemDetail</a>,
+<a href="https://beanvalidation.org/3.0/spec/#builtinconstraints" target="_blank" rel="noopener">adnotacje walidacji</a>.</p>
+</details>
+
+<details class="part task" id="czesc-b">
+<summary><h2><span class="tag task">Zadanie</span>B · Na 3 i 4: GET, dodawanie, raport, zmiana</h2></summary>
+<p>Wybierzcie <strong>jedną główną encję</strong> projektu (najlepiej tę z pytania P3 z LAB 04: rezerwację, zamówienie, wypożyczenie…).
+Serwis i kontroler leżą w tym samym module co encja.</p>
+<p><strong>Na 3 i 4 liczy się kod na <code>main</code>:</strong> tyle GET i tyle części na 4, ile osób w zespole (tabela niżej).
+Reguły nie sprawdzają, kto co napisał: całość może zrobić nawet jedna osoba z zespołu, ale wtedy najwyżej na 4.</p>
+<p><strong>Jeśli celujecie w 5, od początku pracujcie równolegle:</strong> każda osoba na własnej gałęzi <code>feature/…</code>, nad swoim wierszem tabeli,
+i oddaje go własnym Pull Requestem (część C). Nikt nie czeka na nikogo.</p>
+<h3>0 · Start (jedna osoba, 5 minut)</h3>
+<p><em>Sync fork</em> na GitHubie, w <code>pom.xml</code> <code>&lt;lab&gt;5&lt;/lab&gt;</code>, puste klasy <code>…Service</code> (<code>@Service</code>, repozytorium
+w konstruktorze) i <code>…Controller</code> (<code>@RestController</code>), <em>Commit</em>, <em>Push</em> na <code>main</code>. Pozostali robią <em>Git → Pull</em>
+i od tego miejsca każdy zakłada swoją gałąź.</p>
+<h3>Skąd brać pomysły: zapytania z LAB 04</h3>
+<p>Nie zaczynacie od zera. W LAB 04 napisaliście zapytania do repozytorium (metody <code>findBy…</code> i <code>@Query</code> z pytań inwestora P1–P3).
+<strong>Każde takie zapytanie to gotowy endpoint</strong>: serwis je wywołuje, kontroler wystawia wynik jako DTO.</p>
+<div class="tbl"><table>
+<thead><tr><th>Zapytanie z LAB 04 (przykład)</th><th>Endpoint w LAB 05</th></tr></thead>
+<tbody>
+<tr><td><code>findByStatus(status)</code></td><td><code>GET /api/reservations/search?status=NEW</code></td></tr>
+<tr><td><code>findByGuestIdOrderByStartsAt(id)</code></td><td><code>GET /api/guests/{id}/reservations</code></td></tr>
+<tr><td><code>@Query</code> z <code>GROUP BY</code> (P3)</td><td><code>GET /api/reservations/table-load</code> (raport)</td></tr>
+<tr><td><code>existsBy…</code>, <code>countBy…</code></td><td>sprawdzenie reguły przy dodawaniu (POST) albo usuwaniu (DELETE)</td></tr>
+</tbody>
+</table></div>
+<p>Przy dodawaniu i zmianie zapytania też się przydają: np. przed zapisem serwis sprawdza zapytaniem, czy termin jest wolny albo czy element istnieje.</p>
+<h3>Kto co robi</h3>
+<div class="tbl"><table>
+<thead><tr><th>Osoba</th><th>Na 3: swój GET</th><th>Na 4: swoja część</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>lista: <code>GET /api/…</code></td><td>dodawanie: <code>POST</code> z DTO żądania, <code>@Valid</code>, odpowiedź <code>201</code></td></tr>
+<tr><td>2</td><td>jeden element: <code>GET /api/…/{id}</code></td><td>raport: <code>GET</code> z wynikiem pytania P3 z LAB 04</td></tr>
+<tr><td>3</td><td>własny pomysł: wyszukiwanie <code>GET /api/…/search?status=…</code> albo elementy powiązane <code>GET /api/klienci/{id}/rezerwacje</code></td><td>zmiana albo usunięcie: <code>PUT</code>, <code>PATCH</code> albo <code>DELETE</code> (punkt A.10)</td></tr>
+</tbody>
+</table></div>
+<p>Każda osoba w swojej części dopisuje: metodę w serwisie, swoje DTO z mapowaniem <code>from</code> (wołanym w serwisie) i metodę w kontrolerze.
+Zespół dwuosobowy robi wiersze 1 i 2. Osoba pracująca sama robi oba GET z wierszy 1 i 2 (lista i jeden element) i jedną część na 4.</p>
+<p>Gdy prowadzący zapyta, każda osoba wyjaśnia <strong>swoją</strong> część.</p>
+<h3>Sprawdźcie, czy działa</h3>
+<p>Uruchomcie aplikację na swojej gałęzi. GET sprawdzicie w przeglądarce (np. <code>http://localhost:8080/api/…</code>),
+a wszystko wygodnie w Swagger UI albo w pliku <code>.http</code> w IntelliJ (część E, opcjonalnie).</p>
+<blockquote><p>Nie zmieniacie <code>src/test/java/pl/wsb/rules</code>, <code>.github/workflows</code> ani <code>data.sql</code>.</p></blockquote>
+</details>
+
+<details class="part task" id="czesc-c">
+<summary><h2><span class="tag task">Zadanie</span>C · Na 5: integracja, razem</h2></summary>
+<p>Teraz łączycie pracę wszystkich w jedną działającą aplikację. To robicie <strong>razem</strong>: na zajęciach albo w domu do terminu.
+Na 5 sprawdzamy dwie rzeczy: <strong>czy każda osoba wniosła swoją część własnym Pull Requestem, scalonym przez kogoś innego</strong>
+i <strong>czy jest wspólny handler błędów</strong>.</p>
+<h3>1. Scalenie gałęzi przez Pull Requesty</h3>
+<p>Każda osoba otwiera na GitHubie <strong>swój</strong> Pull Request do <code>main</code> (<em>Pull requests → New pull request</em>).
+Każdy Pull Request scala <strong>ktoś inny niż autor</strong>, po przejrzeniu kodu
+(<em>Files changed → Review changes → Approve</em>, potem <em>Create a merge commit</em>). Konflikty (np. w tym samym kontrolerze) rozwiązujecie wspólnie.
+W IntelliJ ustawcie w Git imię i nazwisko takie jak na GitHubie. Zespół jednoosobowy: wystarczy scalony Pull Request.
+Gdy na zajęciach jest tylko jedna osoba z zespołu, sama scala swój Pull Request i pokazuje go prowadzącemu.</p>
+<p>Reguła liczy w historii <code>main</code> od 7 grudnia Pull Requesty scalone przez inną osobę niż autor: musi ich być <strong>tyle, ile osób</strong>,
+a ich autorami <strong>tyle różnych osób</strong>. Pull Request scalony przez samego autora się nie liczy.</p>
+<h3>2. Wspólna obsługa błędów: @ExceptionHandler</h3>
+<p>Jedna klasa <code>ApiErrors</code> z <code>@RestControllerAdvice</code> obsługuje błędy <strong>wszystkich</strong> endpointów naraz: każdy z Was korzysta z niej w swoim kodzie.
+Każda metoda z <code>@ExceptionHandler</code> zamienia jeden rodzaj wyjątku na odpowiedź <code>ProblemDetail</code> z właściwym kodem.</p>
+<pre><code>@RestControllerAdvice
+public class ApiErrors {
+
+    // GET /{id} osoby 2: brak elementu
+    @ExceptionHandler(ReservationNotFoundException.class)
+    public ProblemDetail notFound(ReservationNotFoundException e) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, e.getMessage());
+    }
+
+    // POST osoby 1: reguła biznesowa złamana
+    @ExceptionHandler(TableTooSmallException.class)
+    public ProblemDetail tableTooSmall(TableTooSmallException e) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, e.getMessage());
+    }
+}
+</code></pre>
+<p>Sprawdźcie (w przeglądarce, Swagger UI albo pliku <code>.http</code>): nieistniejące id daje <code>404</code> z polami <code>status</code>, <code>title</code>, <code>detail</code>, a złamana reguła <code>409</code>.</p>
+<h3>3. Własny wyjątek: brak elementu albo reguła biznesowa</h3>
+<p>Handler obsługuje <strong>Wasz własny wyjątek</strong> rzucany w serwisie. Najprościej: <code>…NotFoundException</code> przy nieistniejącym id (404).
+Ambitniej: reguła biznesowa. Wymyślcie jeden warunek, którego aplikacja ma pilnować, np. „przy stoliku nie usiądzie więcej osób, niż ma miejsc”,
+„nie wypożyczysz sprzętu w naprawie”, „wysłanego zamówienia nie da się anulować”. Warunek sprawdza <strong>serwis</strong>; gdy nie jest spełniony,
+serwis rzuca własny wyjątek (np. <code>TableTooSmallException</code>), a <code>ApiErrors</code> zamienia go na <code>409</code>.</p>
+<pre><code>// w serwisie, w metodzie dodawania
+if (command.getPartySize() &gt; table.getSeats()) {
+    throw new TableTooSmallException(table.getNumber(), table.getSeats(),
+            command.getPartySize());
+}
+</code></pre>
+<h3>4. Rozmowa przy stanowisku</h3>
+<p>Gdy skończycie na zajęciach, po zielonym przebiegu na <code>main</code> zgłaszacie się do prowadzącego. Każda osoba pokazuje swoją część i odpowiada na proste pytanie, np.
+„gdzie jest mapowanie?”, „dlaczego kontroler nie zwraca encji?”, „który <code>@ExceptionHandler</code> obsłuży błąd w Twoim endpoincie?”.</p>
+</details>
+
+<details class="part task" id="czesc-d">
+<summary><h2><span class="tag task">Zadanie</span>D · Ocena</h2></summary>
+<div class="tbl"><table>
+<thead><tr><th>Wynik przebiegu „Testy i reguły” na <code>main</code></th><th>Ocena</th></tr></thead>
+<tbody>
+<tr><td>do terminu brak zielonego etapu „Ocena 3”</td><td><strong>brak zaliczenia</strong> (poprawa na LAB 07)</td></tr>
+<tr><td>zielony etap „Ocena 3”</td><td><strong>3</strong></td></tr>
+<tr><td>zielone etapy „Ocena 3” i „Ocena 4”</td><td><strong>4</strong></td></tr>
+<tr><td>wszystkie trzy etapy zielone</td><td><strong>5</strong></td></tr>
+</tbody>
+</table></div>
+<p>Liczy się tylko stan w terminie: ostatni przebieg na <code>main</code> albo przebieg tagu <code>lab-5</code> sprzed terminu (gdy są oba, wyższa ocena).
+Osoba, która na prośbę prowadzącego nie wyjaśni swojej części, otrzymuje 4. Osoba nieobecna na zajęciach otrzymuje nb.</p>
+<p><strong>Oddanie po zajęciach:</strong> dopiszcie zmiany na wizytówce (<code>static/index.html</code>), potem tag <code>lab-5</code> na ostatnim commicie
+(<em>Git → Log</em> → prawy przycisk → <em>New Tag…</em>, <em>Git → Push</em> z <em>Push Tags</em>) do 3 stycznia 2027, godz. 23:59.</p>
+<h3>Kryteria</h3>
+<div class="tbl"><table>
+<thead><tr><th>ID</th><th>Kryterium</th><th>Etap</th></tr></thead>
+<tbody>
+<tr><td>LAB 01–04</td><td>wcześniejsze reguły i testy zespołu zielone</td><td>3</td></tr>
+<tr><td>R5.01</td><td>serwis <code>@Service</code> w <code>&lt;moduł&gt;.application</code> korzysta z repozytorium</td><td>3</td></tr>
+<tr><td>R5.02</td><td>zależności przez konstruktor, bez <code>@Autowired</code> na polach</td><td>3</td></tr>
+<tr><td>R5.03</td><td>kontrolery <code>@RestController</code> w <code>&lt;moduł&gt;.web</code>: GET listy, GET po id i co najmniej tyle metod GET, ile osób w zespole (numery indeksów w <code>pom.xml</code>)</td><td>3</td></tr>
+<tr><td>R5.04</td><td>kontroler nie przyjmuje ani nie zwraca encji (tylko DTO)</td><td>3</td></tr>
+<tr><td>R5.05</td><td>kontroler nie używa repozytorium</td><td>3</td></tr>
+<tr><td>R5.06</td><td>tyle części, ile osób (najwyżej trzy): POST z <code>@Valid @RequestBody</code> i <code>201</code> (<code>ResponseEntity.created</code> albo <code>@ResponseStatus(HttpStatus.CREATED)</code>); GET z raportem <code>GROUP BY</code> (P3) przez serwis; metoda z <code>@PutMapping</code>, <code>@PatchMapping</code> albo <code>@DeleteMapping</code></td><td>4</td></tr>
+<tr><td>R5.07</td><td><code>@RestControllerAdvice</code> z <code>@ExceptionHandler</code> zwracającym <code>ProblemDetail</code> dla własnego wyjątku rzucanego w serwisie</td><td>5</td></tr>
+<tr><td>R5.08</td><td>od 7 grudnia 2026 tyle Pull Requestów scalonych przez inną osobę niż autor, ile osób w zespole, od tylu różnych autorów (zespół jednoosobowy: jeden scalony Pull Request)</td><td>5</td></tr>
+</tbody>
+</table></div>
+<p>Reguły sprawdzają budowę kodu, a nie jego sens. Etapy są kolejne: „Ocena 4” uruchamia się po zielonym „Ocena 3”, a „Ocena 5” po zielonym „Ocena 4”.</p>
+</details>
+
+<details class="part theory" id="czesc-e">
+<summary><h2><span class="tag theory">Opcjonalnie</span>E · Swagger UI: wygodne sprawdzanie API</h2></summary>
+<p>Ta część jest <strong>dobrowolna</strong> i nie wpływa na ocenę. Przydaje się, gdy chcecie szybko sprawdzić swoje endpointy bez pisania kodu klienta.</p>
+<h3>Co to jest</h3>
+<p><strong>Swagger UI</strong> to strona, którą aplikacja tworzy sama na podstawie Waszych kontrolerów. Widać na niej wszystkie adresy API
+(GET, POST, DELETE…), a przy każdym jest przycisk <em>Try it out</em>: wpisujecie dane, klikacie <em>Execute</em> i od razu widzicie kod odpowiedzi i JSON.
+To taki „pilot” do Waszego API: nie trzeba niczego instalować ani pisać.</p>
+<h3>Jak otworzyć</h3>
+<ol>
+<li>Uruchomcie aplikację w IntelliJ (<em>Run</em> na klasie z <code>main</code>).</li>
+<li>W przeglądarce otwórzcie <code>http://localhost:8080/swagger-ui.html</code>.</li>
+<li>Rozwińcie swój kontroler, wybierzcie endpoint, <em>Try it out</em> → <em>Execute</em>.</li>
+</ol>
+<p>Biblioteka (<code>springdoc-openapi</code>) jest w <code>pom.xml</code> szablonu od LAB 01, więc u większości zespołów strona działa od razu.</p>
+<h3>Gdy strona się nie otwiera</h3>
+<p>Nic się nie stało. Najczęściej w <code>pom.xml</code> brakuje zależności (np. po ręcznej zmianie pliku). Można ją dopisać w <code>&lt;dependencies&gt;</code>,
+potem w IntelliJ <em>Maven → Reload</em>:</p>
+<pre><code>&lt;dependency&gt;
+    &lt;groupId&gt;org.springdoc&lt;/groupId&gt;
+    &lt;artifactId&gt;springdoc-openapi-starter-webmvc-ui&lt;/artifactId&gt;
+    &lt;version&gt;2.8.13&lt;/version&gt;
+&lt;/dependency&gt;
+</code></pre>
+<p>Bez Swaggera też da się sprawdzić API:</p>
+<ul>
+<li><strong>GET</strong> wystarczy wpisać w przeglądarce, np. <code>http://localhost:8080/api/reservations</code>.</li>
+<li><strong>POST, PUT, DELETE</strong>: w IntelliJ plik <code>api.http</code> (<em>File → New → HTTP Request</em>) z żądaniem i zielona strzałka obok niego.</li>
+</ul>
+<pre><code>### dodanie rezerwacji
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{ "guestId": 1, "tableId": 2, "startsAt": "2026-12-20T18:00:00",
+  "partySize": 2, "deposit": 50 }
+</code></pre>
+<p>Dokumentacja: <a href="https://springdoc.org/" target="_blank" rel="noopener">springdoc-openapi</a>,
+<a href="https://www.jetbrains.com/help/idea/http-client-in-product-code-editor.html" target="_blank" rel="noopener">pliki .http w IntelliJ</a>.</p>
+</details>
+</article></main>
+
+
+<footer>
+  <span>Wprowadzenie do technologii backendowych · laboratoria</span>
+  <span class="author">Materiały przygotował: <b>Wojciech Koszela</b>, prowadzący<a class="social li" href="https://www.linkedin.com/in/wkoszela/" target="_blank" rel="noopener" aria-label="Wojciech Koszela na LinkedIn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>LinkedIn</a><a class="social gh" href="https://github.com/wkoszela" target="_blank" rel="noopener" aria-label="wkoszela na GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>GitHub</a><a class="social mail" href="mailto:wojciech.koszela@wroclaw.merito.pl" aria-label="E-mail do prowadzącego"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5.5A1.5 1.5 0 0 1 3.5 4h17A1.5 1.5 0 0 1 22 5.5v13a1.5 1.5 0 0 1-1.5 1.5h-17A1.5 1.5 0 0 1 2 18.5v-13zm2.2.5 7.8 6.1L19.8 6H4.2zM20 7.9l-7.4 5.8a1 1 0 0 1-1.2 0L4 7.9V18h16V7.9z"/></svg>wojciech.koszela@wroclaw.merito.pl</a></span>
+  <span class="logo"><img src="assets/merito-logo.png" alt="Uniwersytet WSB Merito Wrocław"></span>
+</footer>
+</div>
+<script>
+(function () {
+  var root = document.documentElement, btn = document.querySelector('.theme-toggle');
+  if (!btn) return;
+  function current() {
+    return root.getAttribute('data-theme') ||
+      (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  }
+  function label() { btn.textContent = current() === 'dark' ? '☀ Jasny' : '☾ Ciemny'; }
+  btn.addEventListener('click', function () {
+    var next = current() === 'dark' ? 'light' : 'dark';
+    root.setAttribute('data-theme', next);
+    try { localStorage.setItem('wdtb-theme', next); } catch (e) {}
+    label();
+  });
+  label();
+})();
+</script>
+<script>
+(function () {
+  var parts = Array.prototype.slice.call(document.querySelectorAll('details.part'));
+  if (!parts.length) return;
+  function reveal() {
+    var id = decodeURIComponent(location.hash.slice(1));
+    var target = id && document.getElementById(id);
+    if (!target) return;
+    var part = target.closest('details.part');
+    if (part && !part.open) part.open = true;
+    target.scrollIntoView();
+  }
+  window.addEventListener('hashchange', reveal);
+  reveal();
+  document.querySelectorAll('[data-parts]').forEach(function (button) {
+    button.addEventListener('click', function () {
+      var open = button.getAttribute('data-parts') === 'open';
+      parts.forEach(function (part) { part.open = open; });
+    });
+  });
+  window.addEventListener('beforeprint', function () { parts.forEach(function (part) { part.open = true; }); });
+})();
+</script>
+<script src="assets/snow.js" defer></script>
+</body>
+</html>

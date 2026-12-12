@@ -14,7 +14,7 @@
 <div class="wrap">
 <div class="top">
   <a class="logo" href="index.html"><img src="assets/merito-logo.png" alt="Uniwersytet WSB Merito Wrocław"></a>
-  <nav class="jump" aria-label="Dokumentacja"><a href="index.html">Start</a><a href="lab01.html">LAB 01</a><a href="lab02.html">LAB 02</a><a href="lab03.html">LAB 03</a><a href="lab04.html">LAB 04</a><a href="wymagania.html" aria-current="page">Wymagania</a><a href="zasady.html">Zasady</a><a href="reguly.html">Reguły</a><a href="pomysl.html">Pomysł</a><a href="zespol.html">Praca w zespole</a><a href="roadmapa.html">Roadmapa</a><button class="theme-toggle" type="button" aria-label="Przełącz motyw jasny lub ciemny">Motyw</button></nav>
+  <nav class="jump" aria-label="Dokumentacja"><a href="index.html">Start</a><a href="lab01.html">LAB 01</a><a href="lab02.html">LAB 02</a><a href="lab03.html">LAB 03</a><a href="lab04.html">LAB 04</a><a href="lab05.html">LAB 05</a><a href="wymagania.html" aria-current="page">Wymagania</a><a href="zasady.html">Zasady</a><a href="reguly.html">Reguły</a><a href="pomysl.html">Pomysł</a><a href="zespol.html">Praca w zespole</a><a href="roadmapa.html">Roadmapa</a><button class="theme-toggle" type="button" aria-label="Przełącz motyw jasny lub ciemny">Motyw</button></nav>
 </div>
 <main class="doc"><article class="md">
 <h1>Wymagania projektu</h1>
@@ -144,6 +144,35 @@
 <tr>
 <td>Pytania inwestora</td>
 <td>propozycje dla zespołu w <code>src/test/java/pl/wsb/rules/lab04/pytania</code> albo własne pytania; prowadzący sprawdza przy stanowisku, czy metoda odpowiada na pytanie</td>
+</tr>
+</tbody>
+</table></div>
+<h2>LAB 05 · Serwisy i kontrolery REST</h2>
+<p>Warunek przystąpienia: skończone LAB 01–04. Pracę można oddać na zajęciach albo dokończyć w domu i oddać tagiem <code>lab-5</code>
+do 3 stycznia 2027 (godz. 23:59); w obu przypadkach można uzyskać ocenę 5. Instrukcja: <a href="lab05.html">LAB 05</a>.</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Element</th>
+<th>Wymaganie</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ocena 3: minimum</td>
+<td>serwis <code>@Service</code> w <code>&lt;moduł&gt;.application</code> korzystający z repozytorium, zależności przez konstruktor; kontrolery <code>@RestController</code> w <code>&lt;moduł&gt;.web</code> z GET listy i GET po id, łącznie tyle GET, ile osób; odpowiedzi jako klasy DTO, bez encji; kontroler nie używa repozytoriów (R5.01–R5.05)</td>
+</tr>
+<tr>
+<td>Ocena 4</td>
+<td>tyle części, ile osób (najwyżej trzy): POST z <code>@Valid @RequestBody</code> i odpowiedzią 201, endpoint raportowy z pytaniem P3 z LAB 04, zmiana albo usunięcie (PUT, PATCH, DELETE) (R5.06); oceny 3 i 4 nie zależą od Pull Requestów; całość może zrobić jedna osoba z zespołu, ale wtedy najwyżej ocena 4; gdy na zajęciach jest tylko jedna osoba z zespołu, robi tylko swoją część i może otrzymać 5</td>
+</tr>
+<tr>
+<td>Ocena 5 (na zajęciach)</td>
+<td>integracja: wspólna obsługa błędów <code>@RestControllerAdvice</code> z <code>@ExceptionHandler</code> zwracającym <code>ProblemDetail</code> dla własnego wyjątku; każda osoba wnosi swoją część własnym Pull Requestem scalonym przez kogoś innego (Pull Requestów tyle, ile osób) (R5.07–R5.08); rozmowa przy stanowisku: każda osoba wyjaśnia swoją część</td>
+</tr>
+<tr>
+<td>Opcjonalnie</td>
+<td>bez wpływu na ocenę: sprawdzanie API w Swagger UI (<code>/swagger-ui.html</code>) albo w pliku <code>.http</code> w IntelliJ</td>
 </tr>
 </tbody>
 </table></div>

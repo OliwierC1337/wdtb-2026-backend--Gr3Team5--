@@ -1,4 +1,4 @@
-/* Padający śnieg w tle dokumentacji (sezonowy dodatek, od 15 listopada do 31 stycznia).
+/* Padający (rzadki) śnieg w tle dokumentacji (sezonowy dodatek, od 15 listopada do 31 stycznia).
    Płatki spadają nad treścią i usypują się w zaspę na dole ekranu: po ok. 3–4 minutach sięga do napisu w stopce i wtedy przestaje padać.
    Poziom zaspy przechodzi na kolejną stronę dokumentacji w tej samej karcie.
    Płótno nie przechwytuje kliknięć. Przycisk „Śnieg” pod menu, wyrównany do „Start”, wyłącza i włącza efekt; wybór jest zapamiętany
@@ -50,7 +50,7 @@
     w = window.innerWidth; h = window.innerHeight;
     canvas.width = w * dpr; canvas.height = h * dpr;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    var count = Math.min(320, Math.round(w * h / 5000));
+    var count = Math.min(120, Math.round(w * h / 14000));   // rzadki śnieg
     if (!stopping) {
       while (flakes.length < count) flakes.push(flake(true));
       flakes.length = count;
@@ -187,6 +187,7 @@
       try { sessionStorage.removeItem(FILL_KEY); } catch (e) {}
     }
   }
+
 
   button.addEventListener('click', function () { set(!on); });
   function relayout() {

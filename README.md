@@ -12,7 +12,8 @@ Materiały przygotował: **Wojciech Koszela**, prowadzący
 (instrukcje: [LAB 01](https://wkoszela.github.io/WdTB-2026-Backend--projectname--/lab01.html),
 [LAB 02](https://wkoszela.github.io/WdTB-2026-Backend--projectname--/lab02.html),
 [LAB 03](https://wkoszela.github.io/WdTB-2026-Backend--projectname--/lab03.html),
-[LAB 04](https://wkoszela.github.io/WdTB-2026-Backend--projectname--/lab04.html)).
+[LAB 04](https://wkoszela.github.io/WdTB-2026-Backend--projectname--/lab04.html),
+[LAB 05](https://wkoszela.github.io/WdTB-2026-Backend--projectname--/lab05.html)).
 Są tam instrukcje do zajęć, wymagania, zasady zaliczenia i opis reguł projektu.
 **Arkusz zespołów (Excel): [otwórz w SharePoint](https://m365ht-my.sharepoint.com/:x:/g/personal/wojciech_koszela_wroclaw_merito_pl/IQCEEPWN_2owS6zMeDfSfeG-AXpOGAC7AgOlj9SAudd8Y0w?e=S2s4H9)**, zakładka Waszej grupy.
 Te same strony znajdują się w katalogu [`docs/`](docs/index.html); po sklonowaniu repozytorium można je otworzyć lokalnie w przeglądarce.
@@ -31,7 +32,7 @@ Te same strony znajdują się w katalogu [`docs/`](docs/index.html); po sklonowa
 | LAB 02 | Encje JPA i dane startowe (ocena z pokazanego przebiegu w GitHub Actions) |
 | LAB 03 | Relacje między tabelami, skończony schemat bazy (można dokończyć w domu; oddanie tagiem `lab-3` do niedzieli 22 listopada 2026, godz. 23:59) |
 | LAB 04 | Zapytania: własne pytania inwestora zespołu, gałęzie i Pull Requesty (można dokończyć w domu; oddanie tagiem `lab-4` do niedzieli 6 grudnia 2026, godz. 23:59) |
-| LAB 05 | Serwisy i kontrolery REST |
+| LAB 05 | Serwisy i kontrolery REST: API z raportem dla inwestora (oddanie na zajęciach albo tagiem `lab-5` do 3 stycznia 2027) |
 | LAB 06 | Rozbudowa: zdarzenia, konfiguracja, zadania cykliczne |
 | LAB 07 | Odrabianie |
 
@@ -169,6 +170,22 @@ zespół może je zrealizować albo ułożyć własne pytania, a kryteria w obu 
 
 Oddanie tagiem `lab-4` najpóźniej w niedzielę 6 grudnia 2026 do godz. 23:59; ocena wynika z przebiegu „Testy i reguły” dla tego tagu,
 tak samo jak w LAB 03.
+
+## Co zmodyfikować na LAB 05
+
+Instrukcja krok po kroku: `docs/lab05.html`. Warunek przystąpienia: skończone LAB 01–04. Wzór: przykład kawiarni w
+`src/test/java/pl/wsb/rules/examples/cafe/booking/application`, `…/booking/dto` i `…/booking/web`.
+
+| Plik | Zmiana | Reguła |
+|---|---|---|
+| `pom.xml`, `<lab>` | `4` → `5` (od razu commit i push) | włącza R5.xx |
+| ocena 3 (minimum) | serwis `@Service` w `<moduł>.application` z repozytoriami w konstruktorze (bez `@Autowired` na polach); kontrolery `@RestController` w `<moduł>.web` z GET listy i GET po id, łącznie tyle GET, ile osób; odpowiedzi jako klasy DTO, bez encji; kontroler woła serwis, nie repozytorium | R5.01–R5.05 |
+| ocena 4 | tyle części, ile osób (najwyżej trzy): POST z `@Valid @RequestBody` (klasa DTO z walidacją) i odpowiedź 201 (`ResponseEntity.created(…)` albo `@ResponseStatus(HttpStatus.CREATED)`); endpoint raportowy z pytaniem P3 z LAB 04; zmiana albo usunięcie elementu (`@PutMapping`, `@PatchMapping`, `@DeleteMapping`) | R5.06 |
+| ocena 5 (integracja; gdy całość robi jedna osoba z zespołu, najwyżej 4; gdy na zajęciach jest tylko jedna osoba, robi swoją część i może otrzymać 5) | `@RestControllerAdvice` z `@ExceptionHandler` zwracającym `ProblemDetail` dla własnego wyjątku; tyle Pull Requestów, ile osób, każdy innego autora i scalony przez kogoś innego; rozmowa przy stanowisku | R5.07–R5.08 |
+| `src/main/resources/static/index.html` | w liście zmian: co powstało na LAB 05 | — |
+
+Ocena 5: wszystkie trzy etapy zielone, na zajęciach albo w domu. Pracę dokończoną w domu oddajecie tagiem `lab-5`
+do 3 stycznia 2027 (godz. 23:59); obowiązuje ta sama skala ocen.
 
 ## Konwencja nazw
 

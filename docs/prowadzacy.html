@@ -14,7 +14,7 @@
 <div class="wrap">
 <div class="top">
   <a class="logo" href="index.html"><img src="assets/merito-logo.png" alt="Uniwersytet WSB Merito Wrocław"></a>
-  <nav class="jump" aria-label="Dokumentacja"><a href="index.html">Start</a><a href="lab01.html">LAB 01</a><a href="lab02.html">LAB 02</a><a href="lab03.html">LAB 03</a><a href="lab04.html">LAB 04</a><a href="wymagania.html">Wymagania</a><a href="zasady.html">Zasady</a><a href="reguly.html">Reguły</a><a href="pomysl.html">Pomysł</a><a href="zespol.html">Praca w zespole</a><a href="roadmapa.html">Roadmapa</a><button class="theme-toggle" type="button" aria-label="Przełącz motyw jasny lub ciemny">Motyw</button></nav>
+  <nav class="jump" aria-label="Dokumentacja"><a href="index.html">Start</a><a href="lab01.html">LAB 01</a><a href="lab02.html">LAB 02</a><a href="lab03.html">LAB 03</a><a href="lab04.html">LAB 04</a><a href="lab05.html">LAB 05</a><a href="wymagania.html">Wymagania</a><a href="zasady.html">Zasady</a><a href="reguly.html">Reguły</a><a href="pomysl.html">Pomysł</a><a href="zespol.html">Praca w zespole</a><a href="roadmapa.html">Roadmapa</a><button class="theme-toggle" type="button" aria-label="Przełącz motyw jasny lub ciemny">Motyw</button></nav>
 </div>
 <main class="doc"><article class="md">
 <h1>Dla prowadzącego: konfiguracja GitHub</h1>
@@ -115,6 +115,29 @@ więc nieobecności w zespole nie blokują oceny. Zespół bez Sync fork ma star
 Kto robił które pytanie, sprawdzisz w raporcie <em>Wkład członków zespołu</em> i w zakładce <em>Pull requests</em> forka.
 Zespoły z niepełnym schematem (bez relacji po LAB 03) mają w pliku adnotację, jakich tabel pytania zakładają. Nowy zespół albo nowe repozytorium:
 dopisz plik w tym samym formacie w katalogu grupy i link w spisie <code>pytania/README.md</code> (autotest LAB 04 sprawdza komplet P1–P3 i linię „Pakiet:”).</p>
+<h2>Przebieg LAB 05 (90 minut, ok. 10 zespołów)</h2>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Czas</th>
+<th>Co</th>
+</tr>
+</thead>
+<tbody>
+<tr><td>0:00–0:15</td><td>teoria: część A (warstwy, droga żądania od kontrolera do bazy, wstrzykiwanie przez konstruktor, kontroler, serwis, DTO, <code>ProblemDetail</code>) na przykładzie kawiarni; zasada oceny: oddanie na zajęciach albo w domu do terminu (tag <code>lab-5</code>)</td></tr>
+<tr><td>0:15–0:20</td><td>warunek przystąpienia (zielone LAB 01–04); Sync fork, <code>&lt;lab&gt;5&lt;/lab&gt;</code>; zespoły dzielą pracę: każda osoba swoja gałąź i swoja część na 3 i 4 (część B, „Kto co robi”)</td></tr>
+<tr><td>0:20–1:05</td><td>praca równoległa (do ok. 0:50), potem integracja: Pull Requesty, <code>ApiErrors</code>, reguła biznesowa (część C); obchód stanowisk</td></tr>
+<tr><td>1:05–1:30</td><td>rozmowy przy stanowiskach w kolejności zgłoszeń (zielony przebieg na <code>main</code>); notuj godzinę i wynik rozmowy każdej osoby w dzienniku</td></tr>
+</tbody>
+</table></div>
+<p><strong>Ocena 5:</strong> liczy się przebieg na <code>main</code> (albo tagu <code>lab-5</code>) z trzema zielonymi etapami, zakończony na zajęciach albo w domu do terminu.
+Zespołom, które skończą na zajęciach, warto zrobić rozmowę. Rozmowa jest indywidualna: każda osoba pokazuje swoją część
+(gałąź i Pull Request) i odpowiada na jedno pytanie, np. dlaczego kontroler nie zwraca encji, który <code>@ExceptionHandler</code> obsłuży błąd w jej endpoincie, gdzie jest reguła biznesowa
+i dlaczego w tej warstwie, co zwraca DELETE i dlaczego 204. Osoba, która nie wyjaśni swojej części, otrzymuje 4.
+Gdy z zespołu jest na zajęciach tylko jedna osoba, oceniasz ją indywidualnie przy stanowisku: jej Pull Request ze swoim GET, jedną częścią na 4 i <code>@ExceptionHandler</code> daje 5, nawet jeśli etapy liczące osoby (R5.03, R5.06, R5.08) są czerwone; nieobecni otrzymują nb.
+Oceny 3 i 4 zależą tylko od kodu na <code>main</code>. <strong>R5.08</strong> wymaga tylu Pull Requestów scalonych przez inną osobę, ile osób w zespole, od tylu różnych autorów; porównuje autora commita „Merge pull request #…” (osoba, która kliknęła <em>Merge</em> na GitHubie) z autorami commitów gałęzi;
+gdy reguła odrzuca scalenie wykonane faktycznie przez inną osobę, przyczyną jest zwykle ta sama nazwa autora w IntelliJ i na GitHubie u dwóch osób albo różne nazwy jednej osoby:
+sprawdź w zakładce <em>Pull requests</em> forka, kto scalił.</p>
 <h2>Ocena laboratorium (na koniec zajęć, ok. 5 min na zespół)</h2>
 <ol>
 <li>Zespół pokazuje przebieg <em>Testy i reguły</em> dla ostatniego commita na <code>main</code> (albo uruchomiony ręcznie <em>Run workflow</em> z numerem laboratorium, albo dla opcjonalnego tagu <code>lab-N</code>): zielony etap „Ocena 4” to warunek konieczny, zielony etap „Ocena 5” to warunek oceny 5. W LAB 03 ocenę wyznacza najwyższy zielony etap („Ocena 3”, „Ocena 4”, „Ocena 5”).</li>

@@ -14,12 +14,12 @@
 <div class="wrap">
 <div class="top">
   <a class="logo" href="index.html"><img src="assets/merito-logo.png" alt="Uniwersytet WSB Merito Wrocław"></a>
-  <nav class="jump" aria-label="Dokumentacja"><a href="index.html">Start</a><a href="lab01.html">LAB 01</a><a href="lab02.html">LAB 02</a><a href="lab03.html">LAB 03</a><a href="lab04.html">LAB 04</a><a href="wymagania.html">Wymagania</a><a href="zasady.html">Zasady</a><a href="reguly.html">Reguły</a><a href="pomysl.html">Pomysł</a><a href="zespol.html">Praca w zespole</a><a href="roadmapa.html" aria-current="page">Roadmapa</a><button class="theme-toggle" type="button" aria-label="Przełącz motyw jasny lub ciemny">Motyw</button></nav>
+  <nav class="jump" aria-label="Dokumentacja"><a href="index.html">Start</a><a href="lab01.html">LAB 01</a><a href="lab02.html">LAB 02</a><a href="lab03.html">LAB 03</a><a href="lab04.html">LAB 04</a><a href="lab05.html">LAB 05</a><a href="wymagania.html">Wymagania</a><a href="zasady.html">Zasady</a><a href="reguly.html">Reguły</a><a href="pomysl.html">Pomysł</a><a href="zespol.html">Praca w zespole</a><a href="roadmapa.html" aria-current="page">Roadmapa</a><button class="theme-toggle" type="button" aria-label="Przełącz motyw jasny lub ciemny">Motyw</button></nav>
 </div>
 <main class="doc"><article class="md">
 <h1>Roadmapa laboratoriów</h1>
 <p>Każde laboratorium dokłada jedną warstwę backendu, a reguły projektu rosną razem z kodem.
-Laboratoria 01–04 mają instrukcje. Pozostałe opisują zakres i wymagania; instrukcje pojawią się przed zajęciami.
+Laboratoria 01–05 mają instrukcje. Pozostałe opisują zakres i wymagania; instrukcje pojawią się przed zajęciami.
 Wymagania laboratoriów: <a href="wymagania.html">Wymagania</a>. Zaliczenie i obecności: <a href="zasady.html">Zasady</a>.
 Pracujemy na zajęciach; kryteria oceny prowadzący podaje zawsze na początku zajęć.</p>
 <pre><code>LAB 01        LAB 02          LAB 03            LAB 04           LAB 05           LAB 06          LAB 07
@@ -69,15 +69,16 @@ opis pomysłu  JPA, data.sql   klucze obce       inwestora, PR    REST, DTO     
 <li><strong>Reguły:</strong> R4.01–R4.03 (ocena 3), R4.04 (ocena 4), R4.05 (ocena 5)</li>
 </ul>
 <h2>LAB 05 · Serwisy i kontrolery REST</h2>
+<p>→ <a href="lab05.html">instrukcja LAB 05</a></p>
 <ul>
-<li>kontener IoC: <code>@Service</code>, <code>@Configuration</code> + <code>@Bean</code>, wstrzykiwanie przez konstruktor; warstwa <code>application</code>: przypadki użycia, <code>@Transactional</code> (<code>readOnly</code>, rollback)</li>
-<li>reguły biznesowe w kodzie i wyjątki domenowe; testy jednostkowe serwisu z Mockito</li>
-<li><code>@RestController</code>, mapowania HTTP, <code>ResponseEntity</code>, kody odpowiedzi, nagłówek <code>Location</code></li>
-<li>DTO jako rekordy, mapowanie encja ↔ DTO</li>
-<li>Bean Validation (<code>@Valid</code>, <code>@NotBlank</code>, <code>@Future</code>), <code>@RestControllerAdvice</code> + <code>ProblemDetail</code></li>
-<li>stronicowanie i filtrowanie w API, endpointy raportowe z pytaniami inwestora</li>
-<li>OpenAPI / Swagger UI (springdoc), pliki <code>.http</code> w IntelliJ</li>
-<li><code>@WebMvcTest</code> + <code>MockMvc</code></li>
+<li>oddanie na zajęciach albo w domu do 3 stycznia 2027 (tag <code>lab-5</code>); w obu przypadkach można uzyskać ocenę 5</li>
+<li>warstwy: kontroler (<code>web</code>) → serwis (<code>application</code>) → repozytorium; wstrzykiwanie przez konstruktor, <code>@Transactional</code> (<code>readOnly</code>, wycofanie zmian)</li>
+<li><code>@RestController</code>, mapowania HTTP, <code>ResponseEntity</code>, kody odpowiedzi, nagłówek <code>Location</code>; DTO jako klasy</li>
+<li>Bean Validation (<code>@Valid</code>, <code>@NotNull</code>, <code>@Future</code>); endpoint raportowy z pytaniem inwestora P3; zmiana albo usunięcie (PUT, PATCH, DELETE)</li>
+<li>integracja: <code>@RestControllerAdvice</code> + <code>@ExceptionHandler</code> + <code>ProblemDetail</code> dla własnego wyjątku, Pull Request każdej osoby scalony przez kogoś innego z zespołu</li>
+<li>praca równoległa: na 3 i 4 każda osoba robi swoją część na własnej gałęzi (ocena 3: tyle GET, ile osób; ocena 4: tyle części, ile osób: POST z walidacją, raport, PUT/PATCH/DELETE); na 5 integracja: scalenie przez Pull Requesty, wspólna obsługa błędów, reguła biznesowa</li>
+<li><strong>opcjonalnie</strong> (bez wpływu na ocenę): sprawdzanie API w Swagger UI albo w plikach <code>.http</code> w IntelliJ</li>
+<li><strong>Reguły:</strong> R5.01–R5.05 (ocena 3), R5.06 (ocena 4), R5.07–R5.08 (ocena 5)</li>
 </ul>
 <h2>LAB 06 · Rozbudowa</h2>
 <ul>

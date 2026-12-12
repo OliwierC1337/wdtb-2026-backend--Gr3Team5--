@@ -14,7 +14,7 @@
 <div class="wrap">
 <div class="top">
   <a class="logo" href="index.html"><img src="assets/merito-logo.png" alt="Uniwersytet WSB Merito Wrocław"></a>
-  <nav class="jump" aria-label="Dokumentacja"><a href="index.html">Start</a><a href="lab01.html">LAB 01</a><a href="lab02.html">LAB 02</a><a href="lab03.html">LAB 03</a><a href="lab04.html">LAB 04</a><a href="wymagania.html">Wymagania</a><a href="zasady.html">Zasady</a><a href="reguly.html" aria-current="page">Reguły</a><a href="pomysl.html">Pomysł</a><a href="zespol.html">Praca w zespole</a><a href="roadmapa.html">Roadmapa</a><button class="theme-toggle" type="button" aria-label="Przełącz motyw jasny lub ciemny">Motyw</button></nav>
+  <nav class="jump" aria-label="Dokumentacja"><a href="index.html">Start</a><a href="lab01.html">LAB 01</a><a href="lab02.html">LAB 02</a><a href="lab03.html">LAB 03</a><a href="lab04.html">LAB 04</a><a href="lab05.html">LAB 05</a><a href="wymagania.html">Wymagania</a><a href="zasady.html">Zasady</a><a href="reguly.html" aria-current="page">Reguły</a><a href="pomysl.html">Pomysł</a><a href="zespol.html">Praca w zespole</a><a href="roadmapa.html">Roadmapa</a><button class="theme-toggle" type="button" aria-label="Przełącz motyw jasny lub ciemny">Motyw</button></nav>
 </div>
 <main class="doc"><article class="md">
 <h1>Reguły projektu</h1>
@@ -238,6 +238,55 @@ Reguły czytają skompilowane klasy kodu i testów zespołu (ArchUnit): test pyt
 Same testy zespołu uruchamiają się w etapach „Ocena 3” i „Ocena 4”, więc czerwony test zespołu to czerwony etap. Autotest w <code>src/test/java/pl/wsb/rules/lab04</code>
 sprawdza reguły na przykładzie kawiarni (wzorcowe zapytania i testy w <code>examples/cafe</code>), na celowo błędnym modelu, na tymczasowym repozytorium Git
 ze scaleniami i sprawdza kompletność plików pytań.</p>
+<h2>LAB 05 · Serwisy i kontrolery REST</h2>
+<p>Instrukcja: <a href="lab05.html">LAB 05</a>. Warstwy rozpoznawane są po pakiecie: <code>&lt;moduł&gt;.application</code> (serwisy), <code>&lt;moduł&gt;.web</code> (kontrolery, DTO, obsługa błędów).</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Reguła</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>R5.01</td>
+<td>Serwis <code>@Service</code> w pakiecie <code>&lt;moduł&gt;.application</code> zależy od co najmniej jednego repozytorium zespołu</td>
+</tr>
+<tr>
+<td>R5.02</td>
+<td>Żadne pole klasy w <code>src/main</code> nie ma <code>@Autowired</code> ani <code>@Inject</code> (wstrzykiwanie przez konstruktor)</td>
+</tr>
+<tr>
+<td>R5.03</td>
+<td>Kontrolery <code>@RestController</code> w pakiecie <code>&lt;moduł&gt;.web</code> mają metodę GET bez <code>@PathVariable</code> (lista) i metodę GET z <code>@PathVariable</code> (jeden element); łącznie co najmniej tyle metod GET, ile osób w zespole</td>
+</tr>
+<tr>
+<td>R5.04</td>
+<td>Metody kontrolerów nie przyjmują ani nie zwracają encji, także wewnątrz <code>List</code>, <code>Optional</code>, <code>ResponseEntity</code>; co najmniej jedna zwraca klasę DTO</td>
+</tr>
+<tr>
+<td>R5.05</td>
+<td>Klasy warstwy <code>web</code> nie zależą od repozytoriów</td>
+</tr>
+<tr>
+<td>R5.06</td>
+<td><strong>Ocena 4:</strong> co najmniej tyle z trzech części, ile osób w zespole (najwyżej trzy): (a) metoda <code>@PostMapping</code> z <code>@Valid @RequestBody</code> (klasa DTO z adnotacjami <code>jakarta.validation.constraints</code>) zwracająca 201: <code>ResponseEntity.created(…)</code> albo <code>@ResponseStatus(HttpStatus.CREATED)</code>; (b) metoda GET, która przez klasy projektu dochodzi do <code>@Query</code> z <code>GROUP BY</code>; (c) metoda z <code>@PutMapping</code>, <code>@PatchMapping</code> albo <code>@DeleteMapping</code></td>
+</tr>
+<tr>
+<td>R5.07</td>
+<td><strong>Ocena 5:</strong> klasa <code>@RestControllerAdvice</code> z metodą <code>@ExceptionHandler</code> zwracającą <code>ProblemDetail</code>, obsługującą własną klasę wyjątku tworzoną w warstwie <code>application</code> (albo w encji)</td>
+</tr>
+<tr>
+<td>R5.08</td>
+<td><strong>Ocena 5:</strong> od 7.12.2026 w historii <code>main</code> co najmniej tyle commitów „Merge pull request #…” scalonych przez osobę spoza autorów commitów gałęzi, ile osób w zespole, a autorów tych gałęzi jest co najmniej tylu, ile osób; zespół jednoosobowy (jeden numer indeksu w wersji projektu): wystarczy jeden scalony Pull Request</td>
+</tr>
+</tbody>
+</table></div>
+<p>R5.01–R5.05 działają w etapie „Ocena 3”, R5.06 w etapie „Ocena 4”, R5.07–R5.08 w etapie „Ocena 5” (R5.08 czyta historię Git).
+Oceny 3 i 4 zależą tylko od kodu na <code>main</code>, niezależnie od Pull Requestów.
+Reguły czytają skompilowane klasy kodu i testów zespołu (ArchUnit). Ocena 5 liczy się z przebiegu na <code>main</code> albo tagu <code>lab-5</code> sprzed terminu. Autotest w <code>src/test/java/pl/wsb/rules/lab05</code> sprawdza reguły na przykładzie kawiarni
+(<code>examples/cafe/booking/application</code>, <code>…/dto</code> i <code>…/web</code>), na celowo błędnym kontrolerze (<code>examples/broken/shop/OrderController</code>)
+i na tymczasowym repozytorium Git ze scaleniami.</p>
 <p>Reguły kolejnych laboratoriów pojawią się w szablonie przed danymi zajęciami.</p>
 </article></main>
 <footer>
