@@ -181,7 +181,7 @@ Instrukcja krok po kroku: `docs/lab05.html`. Warunek przystąpienia: skończone 
 | `pom.xml`, `<lab>` | `4` → `5` (od razu commit i push) | włącza R5.xx |
 | ocena 3 (minimum) | serwis `@Service` w `<moduł>.application` z repozytoriami w konstruktorze (bez `@Autowired` na polach); kontrolery `@RestController` w `<moduł>.web` z GET listy i GET po id, łącznie tyle GET, ile osób; odpowiedzi jako klasy DTO, bez encji; kontroler woła serwis, nie repozytorium | R5.01–R5.05 |
 | ocena 4 | tyle części, ile osób (najwyżej trzy): POST z `@Valid @RequestBody` (klasa DTO z walidacją) i odpowiedź 201 (`ResponseEntity.created(…)` albo `@ResponseStatus(HttpStatus.CREATED)`); endpoint raportowy z pytaniem P3 z LAB 04; zmiana albo usunięcie elementu (`@PutMapping`, `@PatchMapping`, `@DeleteMapping`) | R5.06 |
-| ocena 5 (integracja; gdy całość robi jedna osoba z zespołu, najwyżej 4; gdy na zajęciach jest tylko jedna osoba, robi swoją część i może otrzymać 5) | `@RestControllerAdvice` z `@ExceptionHandler` zwracającym `ProblemDetail` dla własnego wyjątku; tyle Pull Requestów, ile osób, każdy innego autora i scalony przez kogoś innego; rozmowa przy stanowisku | R5.07–R5.08 |
+| ocena 5 (integracja; gdy LAB 05 robi część zespołu: plik `DEKLARACJA-LAB05.txt` z numerami indeksów tych osób, reguły liczą tylko je; jedna osoba za cały zespół bez deklaracji: najwyżej 4) | `@RestControllerAdvice` z `@ExceptionHandler` zwracającym `ProblemDetail` dla własnego wyjątku; tyle scalonych Pull Requestów, ile osób; rozmowa przy stanowisku | R5.07–R5.08 |
 | `src/main/resources/static/index.html` | w liście zmian: co powstało na LAB 05 | — |
 
 Ocena 5: wszystkie trzy etapy zielone, na zajęciach albo w domu. Pracę dokończoną w domu oddajecie tagiem `lab-5`

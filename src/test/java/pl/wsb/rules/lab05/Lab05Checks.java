@@ -190,7 +190,7 @@ final class Lab05Checks {
                 .toList();
         int required = Math.max(2, teamSize);
         assertThat(gets.size())
-                .withFailMessage("Każda osoba z zespołu przygotowuje co najmniej jeden endpoint GET: zespół %d-osobowy potrzebuje "
+                .withFailMessage("Każda osoba z zespołu przygotowuje co najmniej jeden endpoint GET (liczba osób z pom.xml albo z DEKLARACJA-LAB05.txt): zespół %d-osobowy potrzebuje "
                         + "co najmniej %d metod GET w kontrolerach, a jest %d: %s. Dodajcie np. wyszukiwanie po polu "
                         + "(@GetMapping(\"/search\") z @RequestParam) albo listę elementów powiązanych (@GetMapping(\"/{id}/items\")).",
                         teamSize, required, gets.size(), gets)
@@ -220,7 +220,7 @@ final class Lab05Checks {
         List<String> done = partsForFour(code, problems);
         int required = Math.max(1, Math.min(3, teamSize));
         assertThat(done.size())
-                .withFailMessage("Na ocenę 4 zespół %d-osobowy ma co najmniej %d z trzech części (każda osoba swoją): dodawanie (POST z walidacją i 201), "
+                .withFailMessage("Na ocenę 4 zespół %d-osobowy (pom.xml albo DEKLARACJA-LAB05.txt) ma co najmniej %d z trzech części (każda osoba swoją): dodawanie (POST z walidacją i 201), "
                         + "raport z pytania P3, zmiana albo usunięcie (PUT, PATCH, DELETE). Gotowe: %s. Brakujące:%n%s",
                         teamSize, required, done, String.join(System.lineSeparator(), problems))
                 .isGreaterThanOrEqualTo(required);
@@ -253,7 +253,8 @@ final class Lab05Checks {
                         + "class ReservationResponse (pola, konstruktor, gettery) z metodą static from(Reservation r), a w POST przyjmujcie klasę DTO żądania.", leaks)
                 .isEmpty();
         assertThat(dtos)
-                .withFailMessage("Żadna metoda kontrolera nie zwraca klasy DTO (public class …Response z getterami, w pakiecie <moduł>.web).")
+                .withFailMessage("Żadna metoda kontrolera nie zwraca klasy DTO (np. public class ReservationResponseDTO z polami, konstruktorem i getterami, "
+                        + "w pakiecie <moduł>.dto), także w List<…> albo ResponseEntity<…>. Metoda zwracająca String, void albo Map się nie liczy.")
                 .isNotEmpty();
     }
 
@@ -417,35 +418,81 @@ final class Lab05Checks {
     }
 
     /**
-     * R5.08 (ocena 5): każda osoba robi swoją część we własnym Pull Requeście: od początku LAB 05 co najmniej tyle Pull Requestów
-     * scalonych do main przez inną osobę niż autor gałęzi, ile osób w zespole, a ich autorami jest co najmniej tyle różnych osób.
-     * Zespół jednoosobowy: wystarczy jeden scalony Pull Request.
+     * R5.08 (ocena 5): od początku LAB 05 co najmniej tyle Pull Requestów scalonych do main, ile osób robi LAB 05
+     * (z pom.xml albo z DEKLARACJA-LAB05.txt). Reguła nie sprawdza, kto jest autorem ani kto scalił.
      */
     static void pullRequestPerPerson(TeamMerges history, int teamSize) {
         assertThat(history.problem()).withFailMessage(history.problem().orElse("")).isEmpty();
         List<TeamMerges.Merge> merges = history.merges();
-        assertThat(merges)
-                .withFailMessage("Od początku LAB 05 żadna zmiana nie trafiła do main przez Pull Request. Każda osoba robi swoją część na gałęzi feature/…, "
-                        + "otwiera Pull Request do main w forku zespołu, a inna osoba robi przegląd (Files changed → Review changes → Approve) "
-                        + "i scala przyciskiem „Create a merge commit”.")
-                .isNotEmpty();
-        if (teamSize <= 1) {
-            return;
+        int required = Math.max(1, teamSize);
+        assertThat(merges.size())
+                .withFailMessage("Na ocenę 5 potrzeba co najmniej %d scalonych Pull Requestów od początku LAB 05 (tyle, ile osób robi LAB 05), "
+                        + "a jest %d: %s. Każda osoba robi swoją część na gałęzi feature/…, otwiera Pull Request do main w forku zespołu "
+                        + "i scala go przyciskiem „Create a merge commit” (nie Squash i nie Rebase). "
+                        + "Gdy LAB 05 robi tylko część zespołu, wpiszcie numery indeksów tych osób do pliku DEKLARACJA-LAB05.txt.",
+                        required, merges.size(), merges.stream().map(TeamMerges.Merge::title).toList())
+                .isGreaterThanOrEqualTo(required);
+    }
+
+    /** Plik deklaracji: numery indeksów osób, które robią LAB 05 (gdy nie robi go cały zespół). */
+    static final String DECLARATION = "DEKLARACJA-LAB05.txt";
+
+    /**
+     * Liczba osób, które robią LAB 05: z pliku {@link #DECLARATION}, a bez niego cały zespół z wersji w pom.xml.
+     * Od tej liczby zależą R5.03 (GET na osobę), R5.06 (części na 4) i R5.08 (Pull Requesty).
+     */
+    static int declaredTeamSize() {
+        java.nio.file.Path file = Project.file(DECLARATION);
+        String declaration = null;
+        if (java.nio.file.Files.exists(file)) {
+            try {
+                declaration = java.nio.file.Files.readString(file);
+            } catch (java.io.IOException e) {
+                throw new AssertionError("Nie da się odczytać pliku " + DECLARATION + ": " + e.getMessage());
+            }
         }
-        List<TeamMerges.Merge> reviewed = merges.stream().filter(TeamMerges.Merge::byAnotherPerson).toList();
-        Set<String> authors = new TreeSet<>();
-        reviewed.forEach(m -> authors.addAll(m.branchAuthors()));
-        List<String> self = merges.stream().filter(m -> !m.byAnotherPerson())
-                .map(m -> m.title() + " (scalił: " + m.merger() + ", autorzy gałęzi: " + m.branchAuthors() + ")").toList();
-        List<String> ok = reviewed.stream()
-                .map(m -> m.title() + " (scalił: " + m.merger() + ", autorzy gałęzi: " + m.branchAuthors() + ")").toList();
-        assertThat(reviewed.size() >= teamSize && authors.size() >= teamSize)
-                .withFailMessage("Na ocenę 5 każda z %d osób ma swój Pull Request scalony do main przez kogoś innego niż autor. "
-                        + "Scalone przez inną osobę: %d %s, ich autorzy: %s (potrzeba %d różnych). Scalone przez autora (nie liczą się): %s. "
-                        + "Gdy autor w commitach ma inną nazwę niż na GitHubie, ustawcie w IntelliJ Settings → Version Control → Git "
-                        + "albo git config user.name tak samo jak nazwa profilu.",
-                        teamSize, reviewed.size(), ok, authors, teamSize, self)
-                .isTrue();
+        return declaredTeamSize(Project.read("pom.xml"), declaration);
+    }
+
+    /** Jak {@link #declaredTeamSize()}, dla podanej treści pom.xml i deklaracji ({@code null}: brak pliku). */
+    static int declaredTeamSize(String pom, String declaration) {
+        int all = teamSize(pom);
+        if (declaration == null) {
+            return all;
+        }
+        Set<String> team = indices(pom);
+        Set<String> declared = new LinkedHashSet<>();
+        for (String line : declaration.split("\\R")) {
+            String text = line.contains("#") ? line.substring(0, line.indexOf('#')) : line;
+            java.util.regex.Matcher m = Pattern.compile("\\d{4,}").matcher(text);
+            while (m.find()) {
+                declared.add(m.group());
+            }
+        }
+        assertThat(declared)
+                .withFailMessage("Plik %s nie zawiera numerów indeksów. Wpiszcie po jednym numerze w linii (osoby, które robią LAB 05) "
+                        + "albo usuńcie plik, jeśli LAB 05 robi cały zespół.", DECLARATION)
+                .isNotEmpty();
+        List<String> unknown = declared.stream().filter(i -> !team.isEmpty() && !team.contains(i)).toList();
+        assertThat(unknown)
+                .withFailMessage("W pliku %s są numery spoza zespołu: %s. Deklarować można tylko osoby z wersji projektu w pom.xml: %s.",
+                        DECLARATION, unknown, team)
+                .isEmpty();
+        return declared.size();
+    }
+
+    /** Numery indeksów z wersji projektu w pom.xml: {@code 1.0.0-<indeks1>-<indeks2>-…}. */
+    static Set<String> indices(String pom) {
+        java.util.regex.Matcher m = Pattern.compile("<version>\\s*1\\.0\\.0-([0-9][0-9-]*)\\s*</version>").matcher(pom);
+        Set<String> out = new LinkedHashSet<>();
+        if (m.find()) {
+            for (String part : m.group(1).split("-")) {
+                if (!part.isBlank()) {
+                    out.add(part);
+                }
+            }
+        }
+        return out;
     }
 
     /** Liczba osób w zespole z wersji projektu w pom.xml: {@code 1.0.0-<indeks1>-<indeks2>-…} (R1.05). */

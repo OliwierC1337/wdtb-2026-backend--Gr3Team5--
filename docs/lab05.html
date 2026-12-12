@@ -29,16 +29,21 @@ ktoś wysyła żądanie, a aplikacja odsyła JSON. Decyzje podejmuje <strong>ser
 <tbody>
 <tr><td><strong>3</strong></td><td>tyle endpointów GET, ile osób (w zespole trzyosobowym trzy), w tym lista i jeden element; serwis, kontroler, DTO zamiast encji</td><td>na zajęciach albo do terminu</td></tr>
 <tr><td><strong>4</strong></td><td>tyle części, ile osób (najwyżej trzy): dodawanie (POST z walidacją), raport z pytania P3, zmiana albo usunięcie (PUT, PATCH, DELETE)</td><td>na zajęciach albo do terminu</td></tr>
-<tr><td><strong>5</strong></td><td><strong>integracja:</strong> każda osoba wnosi swoją część własnym Pull Requestem, który scala ktoś inny (Pull Requestów tyle, ile osób), i wspólna obsługa błędów <code>@ExceptionHandler</code></td><td>na zajęciach albo do terminu</td></tr>
+<tr><td><strong>5</strong></td><td><strong>integracja:</strong> każda osoba wnosi swoją część własnym Pull Requestem (scalonych Pull Requestów tyle, ile osób) i wspólna obsługa błędów <code>@ExceptionHandler</code></td><td>na zajęciach albo do terminu</td></tr>
 </tbody>
 </table></div>
 <p><strong>Oceny 3 i 4 są niezależne od 5:</strong> liczy się sam kod na <code>main</code>, bez względu na to, kto go napisał i jak trafił do <code>main</code>.
 <strong>Ocena 5:</strong> wszystkie trzy etapy przebiegu na <code>main</code> zielone, na zajęciach albo w domu do terminu.</p>
-<p><strong>Jedna osoba za cały zespół:</strong> zadanie może zrobić jedna osoba z zespołu, ale wtedy ocena wynosi <strong>najwyżej 4</strong>.
-Na 5 każda osoba wnosi swoją część własnym Pull Requestem.</p>
-<p><strong>Gdy na zajęciach jest tylko jedna osoba z zespołu</strong> (reszta nieobecna): ta osoba robi <strong>tylko swoją część</strong>
-(swój GET, jedną część na 4 i wspólną obsługę błędów <code>@ExceptionHandler</code>) we własnym Pull Requeście i <strong>może otrzymać 5</strong>.
-Etapy, które liczą osoby w zespole (R5.03, R5.06, R5.08), mogą wtedy być czerwone: to nie obniża oceny tej osoby, prowadzący ocenia ją przy stanowisku.</p>
+<p><strong>Gdy LAB 05 robi tylko część zespołu</strong> (ktoś jest nieobecny albo nie pracuje): dodajcie w katalogu projektu plik
+<code>DEKLARACJA-LAB05.txt</code> z numerami indeksów osób, które robią LAB 05 (po jednym w linii). Reguły liczą wtedy GET, części na 4
+i Pull Requesty tylko dla tych osób, więc <strong>także dwie osoby z trzech albo jedna osoba mogą otrzymać 5</strong>.
+Osoby spoza deklaracji nie otrzymują oceny zespołu za LAB 05 (nieobecne: nb, pozostałe: poprawa na LAB 07). Bez pliku liczy się cały zespół z <code>pom.xml</code>.</p>
+<pre><code># DEKLARACJA-LAB05.txt: osoby, które robią LAB 05
+112995
+113031
+</code></pre>
+<p><strong>Jedna osoba za cały zespół bez deklaracji:</strong> wtedy ocena wynosi <strong>najwyżej 4</strong>, bo na 5 każda zadeklarowana osoba
+wnosi swoją część własnym Pull Requestem i wyjaśnia ją w rozmowie z prowadzącym.</p>
 <p><strong>Warunek:</strong> zielone reguły LAB 01–04. Kto ich nie ma, zaczyna od <a href="lab04.html">LAB 04</a>.</p>
 </blockquote>
 <p class="toc-actions"><button type="button" data-parts="open">Rozwiń wszystko</button><button type="button" data-parts="close">Zwiń wszystko</button></p>
@@ -401,7 +406,7 @@ Dokumentacja: <a href="https://docs.spring.io/spring-framework/reference/web/web
 <p>Wybierzcie <strong>jedną główną encję</strong> projektu (najlepiej tę z pytania P3 z LAB 04: rezerwację, zamówienie, wypożyczenie…).
 Serwis i kontroler leżą w tym samym module co encja.</p>
 <p><strong>Na 3 i 4 liczy się kod na <code>main</code>:</strong> tyle GET i tyle części na 4, ile osób w zespole (tabela niżej).
-Reguły nie sprawdzają, kto co napisał: całość może zrobić nawet jedna osoba z zespołu, ale wtedy najwyżej na 4.</p>
+Reguły nie sprawdzają, kto co napisał: całość może zrobić nawet jedna osoba z zespołu, ale bez deklaracji składu najwyżej na 4.</p>
 <p><strong>Jeśli celujecie w 5, od początku pracujcie równolegle:</strong> każda osoba na własnej gałęzi <code>feature/…</code>, nad swoim wierszem tabeli,
 i oddaje go własnym Pull Requestem (część C). Nikt nie czeka na nikogo.</p>
 <h3>0 · Start (jedna osoba, 5 minut)</h3>
@@ -442,16 +447,16 @@ a wszystko wygodnie w Swagger UI albo w pliku <code>.http</code> w IntelliJ (cz�
 <details class="part task" id="czesc-c">
 <summary><h2><span class="tag task">Zadanie</span>C · Na 5: integracja, razem</h2></summary>
 <p>Teraz łączycie pracę wszystkich w jedną działającą aplikację. To robicie <strong>razem</strong>: na zajęciach albo w domu do terminu.
-Na 5 sprawdzamy dwie rzeczy: <strong>czy każda osoba wniosła swoją część własnym Pull Requestem, scalonym przez kogoś innego</strong>
+Na 5 sprawdzamy dwie rzeczy: <strong>czy prace zostały scalone Pull Requestami (tyle, ile osób)</strong>
 i <strong>czy jest wspólny handler błędów</strong>.</p>
 <h3>1. Scalenie gałęzi przez Pull Requesty</h3>
 <p>Każda osoba otwiera na GitHubie <strong>swój</strong> Pull Request do <code>main</code> (<em>Pull requests → New pull request</em>).
-Każdy Pull Request scala <strong>ktoś inny niż autor</strong>, po przejrzeniu kodu
+Najlepiej, gdy Pull Request scala ktoś inny niż autor, po przejrzeniu kodu
 (<em>Files changed → Review changes → Approve</em>, potem <em>Create a merge commit</em>). Konflikty (np. w tym samym kontrolerze) rozwiązujecie wspólnie.
-W IntelliJ ustawcie w Git imię i nazwisko takie jak na GitHubie. Zespół jednoosobowy: wystarczy scalony Pull Request.
-Gdy na zajęciach jest tylko jedna osoba z zespołu, sama scala swój Pull Request i pokazuje go prowadzącemu.</p>
-<p>Reguła liczy w historii <code>main</code> od 7 grudnia Pull Requesty scalone przez inną osobę niż autor: musi ich być <strong>tyle, ile osób</strong>,
-a ich autorami <strong>tyle różnych osób</strong>. Pull Request scalony przez samego autora się nie liczy.</p>
+W IntelliJ ustawcie w Git imię i nazwisko takie jak na GitHubie.</p>
+<p>Reguła liczy w historii <code>main</code> od 7 grudnia scalone Pull Requesty (commity „Merge pull request #…”): musi ich być <strong>tyle, ile osób</strong>
+(z <code>pom.xml</code> albo z <code>DEKLARACJA-LAB05.txt</code>; jedna osoba: jeden). Nie sprawdza, kto jest autorem i kto scalił;
+to, że każda osoba zrobiła swoją część, potwierdza rozmowa przy stanowisku.</p>
 <h3>2. Wspólna obsługa błędów: @ExceptionHandler</h3>
 <p>Jedna klasa <code>ApiErrors</code> z <code>@RestControllerAdvice</code> obsługuje błędy <strong>wszystkich</strong> endpointów naraz: każdy z Was korzysta z niej w swoim kodzie.
 Każda metoda z <code>@ExceptionHandler</code> zamienia jeden rodzaj wyjątku na odpowiedź <code>ProblemDetail</code> z właściwym kodem.</p>
@@ -515,10 +520,11 @@ Osoba, która na prośbę prowadzącego nie wyjaśni swojej części, otrzymuje 
 <tr><td>R5.05</td><td>kontroler nie używa repozytorium</td><td>3</td></tr>
 <tr><td>R5.06</td><td>tyle części, ile osób (najwyżej trzy): POST z <code>@Valid @RequestBody</code> i <code>201</code> (<code>ResponseEntity.created</code> albo <code>@ResponseStatus(HttpStatus.CREATED)</code>); GET z raportem <code>GROUP BY</code> (P3) przez serwis; metoda z <code>@PutMapping</code>, <code>@PatchMapping</code> albo <code>@DeleteMapping</code></td><td>4</td></tr>
 <tr><td>R5.07</td><td><code>@RestControllerAdvice</code> z <code>@ExceptionHandler</code> zwracającym <code>ProblemDetail</code> dla własnego wyjątku rzucanego w serwisie</td><td>5</td></tr>
-<tr><td>R5.08</td><td>od 7 grudnia 2026 tyle Pull Requestów scalonych przez inną osobę niż autor, ile osób w zespole, od tylu różnych autorów (zespół jednoosobowy: jeden scalony Pull Request)</td><td>5</td></tr>
+<tr><td>R5.08</td><td>od 7 grudnia 2026 tyle scalonych Pull Requestów, ile osób w zespole albo w deklaracji (jedna osoba: jeden)</td><td>5</td></tr>
 </tbody>
 </table></div>
-<p>Reguły sprawdzają budowę kodu, a nie jego sens. Etapy są kolejne: „Ocena 4” uruchamia się po zielonym „Ocena 3”, a „Ocena 5” po zielonym „Ocena 4”.</p>
+<p>„Liczba osób” to liczba numerów indeksów w <code>DEKLARACJA-LAB05.txt</code>, a bez tego pliku w wersji projektu w <code>pom.xml</code>.
+Reguły sprawdzają budowę kodu, a nie jego sens. Etapy są kolejne: „Ocena 4” uruchamia się po zielonym „Ocena 3”, a „Ocena 5” po zielonym „Ocena 4”.</p>
 </details>
 
 <details class="part theory" id="czesc-e">

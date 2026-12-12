@@ -8,7 +8,7 @@ import pl.wsb.rules.core.SinceLab;
 
 /**
  * Reguły LAB 05 na ocenę 5 (integracja): wspólna obsługa błędów (@RestControllerAdvice, ProblemDetail) i Pull Request
- * każdej osoby scalony przez kogoś innego. W GitHub Actions działają w etapie „Ocena 5” (pełna historia Git).
+ * każdej osoby (scalonych tyle, ile osób). W GitHub Actions działają w etapie „Ocena 5” (pełna historia Git).
  * Ocenę 5 można uzyskać na zajęciach albo w domu do terminu (tag lab-5).
  */
 @SinceLab(5)
@@ -23,8 +23,8 @@ class Lab05GradeFiveRulesTest {
     }
 
     @Test
-    @DisplayName("R5.08 Tyle Pull Requestów, ile osób, każdy innego autora, scalony przez inną osobę")
+    @DisplayName("R5.08 Tyle scalonych Pull Requestów, ile osób robi LAB 05")
     void pullRequestPerPerson() {
-        Lab05Checks.pullRequestPerPerson(TeamMerges.of(Project.projectDir()), Lab05Checks.teamSize(Project.read("pom.xml")));
+        Lab05Checks.pullRequestPerPerson(TeamMerges.of(Project.projectDir()), Lab05Checks.declaredTeamSize());
     }
 }

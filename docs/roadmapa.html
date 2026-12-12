@@ -75,7 +75,7 @@ opis pomysłu  JPA, data.sql   klucze obce       inwestora, PR    REST, DTO     
 <li>warstwy: kontroler (<code>web</code>) → serwis (<code>application</code>) → repozytorium; wstrzykiwanie przez konstruktor, <code>@Transactional</code> (<code>readOnly</code>, wycofanie zmian)</li>
 <li><code>@RestController</code>, mapowania HTTP, <code>ResponseEntity</code>, kody odpowiedzi, nagłówek <code>Location</code>; DTO jako klasy</li>
 <li>Bean Validation (<code>@Valid</code>, <code>@NotNull</code>, <code>@Future</code>); endpoint raportowy z pytaniem inwestora P3; zmiana albo usunięcie (PUT, PATCH, DELETE)</li>
-<li>integracja: <code>@RestControllerAdvice</code> + <code>@ExceptionHandler</code> + <code>ProblemDetail</code> dla własnego wyjątku, Pull Request każdej osoby scalony przez kogoś innego z zespołu</li>
+<li>integracja: <code>@RestControllerAdvice</code> + <code>@ExceptionHandler</code> + <code>ProblemDetail</code> dla własnego wyjątku, scalone Pull Requesty (tyle, ile osób)</li>
 <li>praca równoległa: na 3 i 4 każda osoba robi swoją część na własnej gałęzi (ocena 3: tyle GET, ile osób; ocena 4: tyle części, ile osób: POST z walidacją, raport, PUT/PATCH/DELETE); na 5 integracja: scalenie przez Pull Requesty, wspólna obsługa błędów, reguła biznesowa</li>
 <li><strong>opcjonalnie</strong> (bez wpływu na ocenę): sprawdzanie API w Swagger UI albo w plikach <code>.http</code> w IntelliJ</li>
 <li><strong>Reguły:</strong> R5.01–R5.05 (ocena 3), R5.06 (ocena 4), R5.07–R5.08 (ocena 5)</li>

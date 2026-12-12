@@ -134,10 +134,9 @@ dopisz plik w tym samym formacie w katalogu grupy i link w spisie <code>pytania/
 Zespołom, które skończą na zajęciach, warto zrobić rozmowę. Rozmowa jest indywidualna: każda osoba pokazuje swoją część
 (gałąź i Pull Request) i odpowiada na jedno pytanie, np. dlaczego kontroler nie zwraca encji, który <code>@ExceptionHandler</code> obsłuży błąd w jej endpoincie, gdzie jest reguła biznesowa
 i dlaczego w tej warstwie, co zwraca DELETE i dlaczego 204. Osoba, która nie wyjaśni swojej części, otrzymuje 4.
-Gdy z zespołu jest na zajęciach tylko jedna osoba, oceniasz ją indywidualnie przy stanowisku: jej Pull Request ze swoim GET, jedną częścią na 4 i <code>@ExceptionHandler</code> daje 5, nawet jeśli etapy liczące osoby (R5.03, R5.06, R5.08) są czerwone; nieobecni otrzymują nb.
-Oceny 3 i 4 zależą tylko od kodu na <code>main</code>. <strong>R5.08</strong> wymaga tylu Pull Requestów scalonych przez inną osobę, ile osób w zespole, od tylu różnych autorów; porównuje autora commita „Merge pull request #…” (osoba, która kliknęła <em>Merge</em> na GitHubie) z autorami commitów gałęzi;
-gdy reguła odrzuca scalenie wykonane faktycznie przez inną osobę, przyczyną jest zwykle ta sama nazwa autora w IntelliJ i na GitHubie u dwóch osób albo różne nazwy jednej osoby:
-sprawdź w zakładce <em>Pull requests</em> forka, kto scalił.</p>
+Gdy LAB 05 robi tylko część zespołu, zespół dodaje <code>DEKLARACJA-LAB05.txt</code> z numerami indeksów tych osób; R5.03, R5.06 i R5.08 liczą wtedy tylko je, więc ocena 5 wychodzi z przebiegu automatycznie. Osoby spoza deklaracji nie dostają oceny zespołu (nieobecni: nb, pozostali: poprawa na LAB 07); przy podejrzeniu „deklaracji na wyrost” sprawdź autorów Pull Requestów.
+Oceny 3 i 4 zależą tylko od kodu na <code>main</code>. <strong>R5.08</strong> liczy tylko scalone Pull Requesty od 7.12 (tyle, ile osób w zespole albo w deklaracji); nie sprawdza autora ani osoby scalającej.
+Czy każda osoba zrobiła swoją część, sprawdzasz w rozmowie i w zakładce <em>Pull requests</em> forka (autorzy commitów).</p>
 <h2>Ocena laboratorium (na koniec zajęć, ok. 5 min na zespół)</h2>
 <ol>
 <li>Zespół pokazuje przebieg <em>Testy i reguły</em> dla ostatniego commita na <code>main</code> (albo uruchomiony ręcznie <em>Run workflow</em> z numerem laboratorium, albo dla opcjonalnego tagu <code>lab-N</code>): zielony etap „Ocena 4” to warunek konieczny, zielony etap „Ocena 5” to warunek oceny 5. W LAB 03 ocenę wyznacza najwyższy zielony etap („Ocena 3”, „Ocena 4”, „Ocena 5”).</li>

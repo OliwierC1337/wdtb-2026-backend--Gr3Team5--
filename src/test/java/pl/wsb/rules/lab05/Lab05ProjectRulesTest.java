@@ -2,7 +2,6 @@ package pl.wsb.rules.lab05;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import pl.wsb.rules.core.Project;
 import pl.wsb.rules.core.SinceLab;
 
 /**
@@ -31,7 +30,7 @@ class Lab05ProjectRulesTest {
     void controllersWithReads() {
         Lab05Checks.Code code = Lab05Checks.Code.ofProject();
         Lab05Checks.controllerWithReads(code);
-        Lab05Checks.getPerPerson(code, Lab05Checks.teamSize(Project.read("pom.xml")));
+        Lab05Checks.getPerPerson(code, Lab05Checks.declaredTeamSize());
     }
 
     @Test

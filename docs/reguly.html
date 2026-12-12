@@ -278,11 +278,12 @@ ze scaleniami i sprawdza kompletność plików pytań.</p>
 </tr>
 <tr>
 <td>R5.08</td>
-<td><strong>Ocena 5:</strong> od 7.12.2026 w historii <code>main</code> co najmniej tyle commitów „Merge pull request #…” scalonych przez osobę spoza autorów commitów gałęzi, ile osób w zespole, a autorów tych gałęzi jest co najmniej tylu, ile osób; zespół jednoosobowy (jeden numer indeksu w wersji projektu): wystarczy jeden scalony Pull Request</td>
+<td><strong>Ocena 5:</strong> od 7.12.2026 w historii <code>main</code> co najmniej tyle commitów „Merge pull request #…”, ile osób w zespole (albo w <code>DEKLARACJA-LAB05.txt</code>); reguła nie sprawdza autora ani osoby scalającej; jedna osoba: wystarczy jeden scalony Pull Request</td>
 </tr>
 </tbody>
 </table></div>
 <p>R5.01–R5.05 działają w etapie „Ocena 3”, R5.06 w etapie „Ocena 4”, R5.07–R5.08 w etapie „Ocena 5” (R5.08 czyta historię Git).
+Liczba osób w R5.03, R5.06 i R5.08 pochodzi z pliku <code>DEKLARACJA-LAB05.txt</code> (numery indeksów osób, które robią LAB 05), a bez niego z wersji projektu w <code>pom.xml</code>.
 Oceny 3 i 4 zależą tylko od kodu na <code>main</code>, niezależnie od Pull Requestów.
 Reguły czytają skompilowane klasy kodu i testów zespołu (ArchUnit). Ocena 5 liczy się z przebiegu na <code>main</code> albo tagu <code>lab-5</code> sprzed terminu. Autotest w <code>src/test/java/pl/wsb/rules/lab05</code> sprawdza reguły na przykładzie kawiarni
 (<code>examples/cafe/booking/application</code>, <code>…/dto</code> i <code>…/web</code>), na celowo błędnym kontrolerze (<code>examples/broken/shop/OrderController</code>)

@@ -113,6 +113,18 @@ class Lab05RulesSelfTest {
     }
 
     @Test
+    @DisplayName("Deklaracja składu: liczba osób z DEKLARACJA-LAB05.txt, tylko numery z pom.xml")
+    void declaredTeamSize() {
+        String pom = "<version>1.0.0-112995-113031-107433</version>";
+        assertThat(Lab05Checks.declaredTeamSize(pom, null)).isEqualTo(3);
+        assertThat(Lab05Checks.declaredTeamSize(pom, "# robią LAB 05\n112995\n113031  # Ola\n")).isEqualTo(2);
+        assertThat(Lab05Checks.declaredTeamSize(pom, "107433")).isEqualTo(1);
+        assertThatThrownBy(() -> Lab05Checks.declaredTeamSize(pom, "# nikt\n")).hasMessageContaining("nie zawiera numerów");
+        assertThatThrownBy(() -> Lab05Checks.declaredTeamSize(pom, "112995\n999999")).hasMessageContaining("spoza zespołu")
+                .hasMessageContaining("999999");
+    }
+
+    @Test
     void teamSizeFromPom() {
         assertThat(Lab05Checks.teamSize("<parent><version>3.5.14</version></parent><version>1.0.0-112995-113031-107433</version>")).isEqualTo(3);
         assertThat(Lab05Checks.teamSize("<version>1.0.0-112995</version>")).isEqualTo(1);
@@ -121,31 +133,23 @@ class Lab05RulesSelfTest {
     }
 
     @Test
-    @DisplayName("R5.08: Pull Request każdej osoby scalony przez kogoś innego; scalenie przez autora się nie liczy")
+    @DisplayName("R5.08: tyle scalonych Pull Requestów, ile osób; autor i osoba scalająca bez znaczenia")
     void pullRequestPerPerson(@TempDir Path dir) throws IOException, InterruptedException {
         git(dir, "init", "-q", "-b", "main");
         commitFile(dir, "Ola", "ola@example.com", "README.md");
         assertThatThrownBy(() -> Lab05Checks.pullRequestPerPerson(TeamMerges.of(dir), 3))
-                .hasMessageContaining("żadna zmiana nie trafiła do main przez Pull Request");
+                .hasMessageContaining("co najmniej 3 scalonych Pull Requestów").hasMessageContaining("a jest 0");
 
-        // Ola scala własną gałąź: nie liczy się
+        // Ola scala własny Pull Request: też się liczy
         pullRequest(dir, 1, "Ola", "Ola", "ola-get");
-        assertThatThrownBy(() -> Lab05Checks.pullRequestPerPerson(TeamMerges.of(dir), 3))
-                .hasMessageContaining("Scalone przez inną osobę: 0").hasMessageContaining("Merge pull request #1");
-        // zespół jednoosobowy: wystarczy scalony Pull Request
         assertThatCode(() -> Lab05Checks.pullRequestPerPerson(TeamMerges.of(dir), 1)).doesNotThrowAnyException();
-
-        // Kuba scala dwa Pull Requesty Oli: dwa scalenia, ale jedna autorka
-        pullRequest(dir, 2, "Ola", "Kuba", "ola-post");
-        pullRequest(dir, 3, "Ola", "Kuba", "ola-raport");
         assertThatThrownBy(() -> Lab05Checks.pullRequestPerPerson(TeamMerges.of(dir), 3))
-                .hasMessageContaining("ich autorzy: [ola]");
+                .hasMessageContaining("a jest 1").hasMessageContaining("Merge pull request #1");
 
-        // Ola scala Pull Request Kuby, Kuba scala Pull Request Ewy: trzy osoby, każda ma swój Pull Request scalony przez kogoś innego
-        pullRequest(dir, 4, "Kuba", "Ola", "kuba-get");
-        assertThatThrownBy(() -> Lab05Checks.pullRequestPerPerson(TeamMerges.of(dir), 3)).hasMessageContaining("ich autorzy: [kuba, ola]");
-        pullRequest(dir, 5, "Ewa", "Kuba", "ewa-get");
+        pullRequest(dir, 2, "Ola", "Kuba", "ola-post");
+        pullRequest(dir, 3, "Kuba", "Kuba", "kuba-get");
         assertThatCode(() -> Lab05Checks.pullRequestPerPerson(TeamMerges.of(dir), 3)).doesNotThrowAnyException();
+        assertThat(TeamMerges.of(dir).merges()).extracting(TeamMerges.Merge::byAnotherPerson).containsExactly(false, true, false);
     }
 
     private static void pullRequest(Path dir, int number, String author, String merger, String branch) throws IOException, InterruptedException {
