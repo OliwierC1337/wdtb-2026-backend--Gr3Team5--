@@ -5,7 +5,7 @@ import pl.wsb.systemobslugiautomyjni.usage.entity.usage;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
-/** DTO odpowiedzi: jedno zużycie środka, bez relacji encji (zamiast obiektu products tylko jego id i nazwa). */
+
 public class UsageResponseDTO {
 
     private final Long id;
@@ -25,7 +25,7 @@ public class UsageResponseDTO {
         this.usedAt = usedAt;
     }
 
-    // mapowanie encja → DTO w jednym miejscu; woła je serwis
+
     public static UsageResponseDTO from(usage u) {
         return new UsageResponseDTO(u.getId(), u.getProduct().getId(), u.getProduct_name(), u.getQuantity_used(),
                 u.getUnit(), u.getUsed_at());
