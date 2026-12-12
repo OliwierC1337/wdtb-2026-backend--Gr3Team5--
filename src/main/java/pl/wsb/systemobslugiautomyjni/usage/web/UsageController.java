@@ -11,13 +11,16 @@ import pl.wsb.systemobslugiautomyjni.usage.dto.UsageResponseDTO;
 
 import java.util.List;
 
-// importy: Oliwier
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
+import pl.wsb.systemobslugiautomyjni.usage.dto.NewUsageRequestDTO;
+import java.net.URI;
 
-// importy: Patryk
 
-// importy: Tomasz
 
-/** Kontroler REST zużyć środków: odbiera żądanie, woła serwis, zwraca DTO. Bez decyzji i bez repozytorium. */
+
+
 @RestController
 @RequestMapping("/api/usages")
 public class UsageController {
@@ -28,10 +31,22 @@ public class UsageController {
         this.service = service;
     }
 
-    // ===== Oliwier: GET /api/usages (ocena 3) + POST /api/usages (ocena 4) =====
 
-    // ===== Patryk: GET /api/usages/{id} (ocena 3) + GET /api/usages/report (ocena 4) =====
+    @GetMapping
+    public List<UsageResponseDTO> all() {
+        return service.all();
+    }
 
-    // ===== Tomasz: GET /api/usages/search (ocena 3) + PUT /api/usages/{id} (ocena 4) =====
+
+    @PostMapping
+    public ResponseEntity<UsageResponseDTO> add(@Valid @RequestBody NewUsageRequestDTO request) {
+        UsageResponseDTO saved = service.add(request);
+        URI location = ServletUriComponentsBuilder.fromCurrentRequest()
+                .path("/{id}").buildAndExpand(saved.getId()).toUri();
+        return ResponseEntity.created(location).body(saved);
+    }
+
+
+
 
 }
