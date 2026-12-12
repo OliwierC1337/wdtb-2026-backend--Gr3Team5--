@@ -27,7 +27,7 @@
             Lokalnie podnosisz go sam na początku każdego laboratorium.
             W GitHub Actions tag lab-N uruchamia reguły laboratorium N.
         -->
-        <lab>4</lab>
+        <lab>5</lab>
     </properties>
 
     <dependencies>
