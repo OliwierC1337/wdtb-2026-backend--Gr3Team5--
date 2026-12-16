@@ -8,16 +8,10 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import pl.wsb.systemobslugiautomyjni.usage.application.UsageService;
 import pl.wsb.systemobslugiautomyjni.usage.dto.UsageResponseDTO;
-
 import java.util.List;
+import pl.wsb.systemobslugiautomyjni.usage.dto.ProductUsageReportDTO;
 
-// importy: Oliwier
 
-// importy: Patryk
-
-// importy: Tomasz
-
-/** Kontroler REST zużyć środków: odbiera żądanie, woła serwis, zwraca DTO. Bez decyzji i bez repozytorium. */
 @RestController
 @RequestMapping("/api/usages")
 public class UsageController {
@@ -28,10 +22,15 @@ public class UsageController {
         this.service = service;
     }
 
-    // ===== Oliwier: GET /api/usages (ocena 3) + POST /api/usages (ocena 4) =====
+    @GetMapping("/{id}")
+    public UsageResponseDTO byId(@PathVariable Long id) {
+        return service.byId(id);
+    }
 
-    // ===== Patryk: GET /api/usages/{id} (ocena 3) + GET /api/usages/report (ocena 4) =====
+    @GetMapping("/report")
+    public List<ProductUsageReportDTO> report() {
+        return service.usageReport();
+    }
 
-    // ===== Tomasz: GET /api/usages/search (ocena 3) + PUT /api/usages/{id} (ocena 4) =====
 
 }

@@ -7,16 +7,11 @@ import pl.wsb.systemobslugiautomyjni.products.repository.productsRepository;
 import pl.wsb.systemobslugiautomyjni.usage.dto.UsageResponseDTO;
 import pl.wsb.systemobslugiautomyjni.usage.entity.usage;
 import pl.wsb.systemobslugiautomyjni.usage.repository.UsageRepository;
-
 import java.util.List;
+import pl.wsb.systemobslugiautomyjni.usage.dto.ProductUsageReportDTO;
 
-// importy: Oliwier
 
-// importy: Patryk
 
-// importy: Tomasz
-
-/** Serwis zużyć środków: tu są decyzje (szukanie, sprawdzanie, zapis); kontroler tylko go woła. */
 @Service
 @Transactional(readOnly = true)
 public class UsageService {
@@ -29,10 +24,13 @@ public class UsageService {
         this.products = products;
     }
 
-    // ===== Oliwier: lista (ocena 3) + dodawanie (ocena 4) =====
+    public UsageResponseDTO byId(Long id) {
+        return usages.findById(id).map(UsageResponseDTO::from)
+                .orElseThrow(() -> new UsageNotFoundException(id));
+    }
 
-    // ===== Patryk: jedno zużycie po id (ocena 3) + raport P3 (ocena 4) =====
-
-    // ===== Tomasz: wyszukiwanie (ocena 3) + zmiana PUT (ocena 4) =====
+    public List<ProductUsageReportDTO> usageReport() {
+        return usages.usageByProduct().stream().map(ProductUsageReportDTO::from).toList();
+    }
 
 }
