@@ -5,15 +5,13 @@ import org.springframework.transaction.annotation.Transactional;
 import pl.wsb.systemobslugiautomyjni.products.entity.products;
 import pl.wsb.systemobslugiautomyjni.products.repository.productsRepository;
 import pl.wsb.systemobslugiautomyjni.usage.dto.ChangeUsageRequestDTO;
+import pl.wsb.systemobslugiautomyjni.usage.dto.NewUsageRequestDTO;
 import pl.wsb.systemobslugiautomyjni.usage.dto.UsageResponseDTO;
 import pl.wsb.systemobslugiautomyjni.usage.entity.usage;
 import pl.wsb.systemobslugiautomyjni.usage.repository.UsageRepository;
 
 import java.util.List;
 
-
-
-/** Serwis zużyć środków: tu są decyzje (szukanie, sprawdzanie, zapis); kontroler tylko go woła. */
 @Service
 @Transactional(readOnly = true)
 public class UsageService {
@@ -26,11 +24,22 @@ public class UsageService {
         this.products = products;
     }
 
+    public List<UsageResponseDTO> all() {
+        return usages.findAll().stream().map(UsageResponseDTO::from).toList();
+    }
 
     public List<UsageResponseDTO> searchByProductName(String name) {
         return usages.searchByProductName(name).stream().map(UsageResponseDTO::from).toList();
     }
 
+    @Transactional
+    public UsageResponseDTO add(NewUsageRequestDTO request) {
+        products product = products.findById(request.getProductId())
+                .orElseThrow(() -> new ProductNotFoundException(request.getProductId()));
+        usage saved = usages.save(new usage(null, product, product.getName(), request.getQuantityUsed(),
+                product.getUnit(), request.getUsedAt()));
+        return UsageResponseDTO.from(saved);
+    }
 
     @Transactional
     public UsageResponseDTO change(Long id, ChangeUsageRequestDTO request) {
@@ -40,5 +49,4 @@ public class UsageService {
         u.change(product, request.getQuantityUsed(), request.getUsedAt());
         return UsageResponseDTO.from(u);
     }
-
 }
