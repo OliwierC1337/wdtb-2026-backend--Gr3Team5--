@@ -42,6 +42,14 @@ public class usage {
         this.used_at = used_at;
     }
 
+    public void change(products product, BigDecimal quantity_used, LocalDateTime used_at) {
+        this.product = product;
+        this.product_name = product.getName();
+        this.unit = product.getUnit();
+        this.quantity_used = quantity_used;
+        this.used_at = used_at;
+    }
+
     public Long getId() {
         return id;
     }
