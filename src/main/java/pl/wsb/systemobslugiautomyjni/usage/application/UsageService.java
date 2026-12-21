@@ -6,6 +6,7 @@ import pl.wsb.systemobslugiautomyjni.products.entity.products;
 import pl.wsb.systemobslugiautomyjni.products.repository.productsRepository;
 import pl.wsb.systemobslugiautomyjni.usage.dto.ChangeUsageRequestDTO;
 import pl.wsb.systemobslugiautomyjni.usage.dto.NewUsageRequestDTO;
+import pl.wsb.systemobslugiautomyjni.usage.dto.ProductUsageReportDTO;
 import pl.wsb.systemobslugiautomyjni.usage.dto.UsageResponseDTO;
 import pl.wsb.systemobslugiautomyjni.usage.entity.usage;
 import pl.wsb.systemobslugiautomyjni.usage.repository.UsageRepository;
@@ -28,8 +29,17 @@ public class UsageService {
         return usages.findAll().stream().map(UsageResponseDTO::from).toList();
     }
 
+    public UsageResponseDTO byId(Long id) {
+        return usages.findById(id).map(UsageResponseDTO::from)
+                .orElseThrow(() -> new UsageNotFoundException(id));
+    }
+
     public List<UsageResponseDTO> searchByProductName(String name) {
         return usages.searchByProductName(name).stream().map(UsageResponseDTO::from).toList();
+    }
+
+    public List<ProductUsageReportDTO> usageReport() {
+        return usages.usageByProduct().stream().map(ProductUsageReportDTO::from).toList();
     }
 
     @Transactional

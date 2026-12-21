@@ -7,6 +7,7 @@ import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 import pl.wsb.systemobslugiautomyjni.usage.application.UsageService;
 import pl.wsb.systemobslugiautomyjni.usage.dto.ChangeUsageRequestDTO;
 import pl.wsb.systemobslugiautomyjni.usage.dto.NewUsageRequestDTO;
+import pl.wsb.systemobslugiautomyjni.usage.dto.ProductUsageReportDTO;
 import pl.wsb.systemobslugiautomyjni.usage.dto.UsageResponseDTO;
 
 import java.net.URI;
@@ -27,9 +28,19 @@ public class UsageController {
         return service.all();
     }
 
+    @GetMapping("/{id}")
+    public UsageResponseDTO byId(@PathVariable Long id) {
+        return service.byId(id);
+    }
+
     @GetMapping("/search")
     public List<UsageResponseDTO> search(@RequestParam("product") String product) {
         return service.searchByProductName(product);
+    }
+
+    @GetMapping("/report")
+    public List<ProductUsageReportDTO> report() {
+        return service.usageReport();
     }
 
     @PostMapping
